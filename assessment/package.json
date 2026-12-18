@@ -7,7 +7,6 @@
   "scripts": {
     "test": "node --test tests/scoring.test.js",
     "serve": "node scripts/serve.js",
-    "samples": "node scripts/make-samples.js",
-    "build": "node scripts/build.js"
+    "samples": "node scripts/make-samples.js"
   }
 }

@@ -231,7 +231,8 @@ test('payload shape', () => {
   const p = buildPayload({ ...HIGH_SCORER, evaluation, submittedAt: new Date('2026-12-18T15:00:00Z') });
   assert.equal(p.submitted_at, '2026-12-18T15:00:00.000Z');
   assert.equal(p.consent, true);
-  assert.deepEqual(Object.keys(p), ['submitted_at', 'consent', 'contact', 'qual', 'answers', 'scores', 'maturity', 'priority', 'priority_2', 'strongest', 'not_sure_count', 'visibility_flag', 'complexity', 'readiness', 'pathway']);
+  assert.deepEqual(Object.keys(p), ['submitted_at', 'consent', 'contact', 'qual', 'answers', 'scores', 'maturity', 'priority', 'priority_2', 'strongest', 'not_sure_count', 'visibility_flag', 'complexity', 'readiness', 'pathway', 'answers_json']);
+  assert.deepEqual(JSON.parse(p.answers_json), p.answers);
   assert.deepEqual(p.answers.D1, { label: 'We use one main system', points: null });
   assert.deepEqual(p.answers.S1, { label: "They're written, measurable, owned and reviewed regularly", points: 3 });
   assert.equal(Object.keys(p.answers).length, 16);

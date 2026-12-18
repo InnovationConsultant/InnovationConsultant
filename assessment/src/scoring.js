@@ -149,6 +149,9 @@ export function buildPayload({ answers, qual, contact, consent, evaluation, subm
     complexity: e.complexity,
     readiness: e.readiness,
     pathway: e.pathway,
+    // Extra field, not in the brief's shape: Zapier flattens nested JSON, so
+    // this gives Airtable the raw answers as one JSON string.
+    answers_json: JSON.stringify(answerOut),
   };
 }
 
