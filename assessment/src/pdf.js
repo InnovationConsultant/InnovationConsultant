@@ -7,9 +7,7 @@ import {
   VISIBILITY_NOTE, DISCLAIMER, strongestLine, answerLabel,
 } from './content.js';
 import { radarSvg, gaugeSvg, RADAR_AXES, RADAR_RINGS, radarPoint, BAND_COLORS, COLORS as C } from './charts.js';
-import { CONFIG, isLiveUrl, bookingUrl } from './config.js';
-
-const asset = (p) => new URL(`../${p}`, import.meta.url).href;
+import { CONFIG, isLiveUrl, bookingUrl, resolveUrl } from './config.js';
 
 // ---- Page geometry (points; US Letter portrait) ----------------------------------
 const W = 612, H = 792, M = 48, CW = W - 2 * M;
@@ -28,6 +26,8 @@ function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src; s.async = false;
+    const sri = CONFIG.PDF_ASSETS.integrity?.[src];
+    if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; }
     s.onload = resolve; s.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(s);
   });
@@ -35,8 +35,8 @@ function loadScript(src) {
 
 function loadLibs() {
   libsPromise ??= (async () => {
-    if (!window.jspdf) await loadScript(asset('vendor/jspdf.umd.min.js'));
-    if (!window.jspdf.jsPDF.API.svg) await loadScript(asset('vendor/svg2pdf.umd.min.js'));
+    if (!window.jspdf) await loadScript(resolveUrl(CONFIG.PDF_ASSETS.jspdf));
+    if (!window.jspdf.jsPDF.API.svg) await loadScript(resolveUrl(CONFIG.PDF_ASSETS.svg2pdf));
     return window.jspdf.jsPDF;
   })();
   return libsPromise;
@@ -51,7 +51,7 @@ function toBase64(buf) {
 
 function loadFonts() {
   fontsPromise ??= Promise.all(FONTS.map(async ([file]) => {
-    const res = await fetch(asset(`assets/fonts/${file}`));
+    const res = await fetch(resolveUrl(CONFIG.PDF_ASSETS.fonts[file]));
     if (!res.ok) throw new Error(`Font ${file}: HTTP ${res.status}`);
     return [file, toBase64(await res.arrayBuffer())];
   }));
@@ -61,7 +61,8 @@ function loadFonts() {
 function loadLogo() {
   logoPromise ??= (async () => {
     try {
-      const res = await fetch(new URL(CONFIG.LOGO_URL, document.baseURI));
+      if (!CONFIG.LOGO_URL || /^TODO/i.test(CONFIG.LOGO_URL)) throw new Error('LOGO_URL not set');
+      const res = await fetch(resolveUrl(CONFIG.LOGO_URL));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const blob = await res.blob();
       return await new Promise((resolve, reject) => {

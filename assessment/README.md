@@ -22,7 +22,8 @@ No API keys are anywhere in this code. Zapier holds the Brevo and Airtable crede
 | `vendor/` | jsPDF 4.2.1 and svg2pdf.js 2.9.0 (MIT), loaded only when someone downloads the PDF. |
 | `tests/` | Unit tests and the two test respondents (fixtures). |
 | `samples/` | Sample PDFs: low scorer and high scorer. |
-| `embed/elementor-embed.html` | The snippet to paste into Elementor. |
+| `dist/ri-assessment-snippet.html` | **The whole assessment as one paste-in HTML block** (built by `npm run build:snippet`). |
+| `embed/elementor-embed.html` | The iframe snippet, if you host the folder instead. |
 
 ## Run it locally
 
@@ -54,7 +55,30 @@ npm run samples      # writes samples/sample-low-scorer.pdf and sample-high-scor
 
 The copy lives in `src/content.js`. The empty `MATURITY_DESCRIPTIONS` there are a TODO: when you fill them in, they appear in the PDF's pillar cards and in the "How to read your scores" table.
 
-## Put it on your WordPress site (Elementor)
+## Quickest option: paste one HTML block into Elementor
+
+`dist/ri-assessment-snippet.html` is the whole assessment as a single block of HTML. Nothing needs uploading except your logo.
+
+1. **Upload the logo** to the Media Library and copy its file URL.
+2. **Open the snippet** `dist/ri-assessment-snippet.html` in a text editor. In the first `<script>` block at the top, fill in:
+   - `WEBHOOK_URL`
+   - `BOOKING_URL`
+   - `LOGO_URL` (the URL you just copied)
+   - the case study URLs
+3. **Paste the block.** In Elementor, drag an **HTML** widget onto the page and paste the entire file, from the first line to the last.
+4. **Check the result.** Update the page, open it in a private window, and complete the assessment once. Confirm the PDF downloads and that Zapier receives the submission.
+
+How it works:
+- Every style is scoped to `#ri-assessment`, with a reset, so your theme can't restyle the assessment and the assessment doesn't restyle your page.
+- The PDF libraries load from jsDelivr with integrity hashes, and the PDF fonts load from Google Fonts. Both load only when someone clicks Download.
+
+Gotchas:
+- **One assessment per page.** Only paste the snippet once on a page.
+- **Your WordPress role.** It must be allowed to post scripts (`unfiltered_html`). Administrators on a normal, single-site install can. If the scripts vanish after saving, that's the cause.
+- **Optimization plugins** (WP Rocket "Delay JavaScript", Autoptimize, LiteSpeed and similar) can delay or combine inline scripts and break the page. If the Start button does nothing, exclude this page or the `RI_ASSESSMENT_CONFIG` script from those features.
+- **Settings live in the pasted block.** After changing code in `src/`, run `npm run build:snippet` and paste the new file. Keep your settings from the old block.
+
+## Alternative: upload the folder and embed with an iframe
 
 The assessment runs in an **iframe**. That keeps its styles and scripts isolated from your theme and Elementor, so neither can break the other. A pasted snippet without an iframe would share the page's CSS and is not recommended.
 

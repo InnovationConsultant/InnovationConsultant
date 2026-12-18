@@ -27,7 +27,38 @@ export const CONFIG = {
 
   // Wait before the single webhook retry, in milliseconds.
   WEBHOOK_RETRY_DELAY_MS: 2000,
+
+  // Space to leave above the assessment when it scrolls into view on each step
+  // (room for a sticky site header), in pixels.
+  SCROLL_OFFSET: 100,
+
+  // Files the PDF needs, loaded only when someone downloads. Relative paths are
+  // resolved against the page; the paste-in snippet points these at public CDNs.
+  PDF_ASSETS: {
+    jspdf: 'vendor/jspdf.umd.min.js',
+    svg2pdf: 'vendor/svg2pdf.umd.min.js',
+    fonts: {
+      'Inter-Regular.ttf': 'assets/fonts/Inter-Regular.ttf',
+      'Inter-SemiBold.ttf': 'assets/fonts/Inter-SemiBold.ttf',
+      'SpaceGrotesk-Medium.ttf': 'assets/fonts/SpaceGrotesk-Medium.ttf',
+      'SpaceGrotesk-Bold.ttf': 'assets/fonts/SpaceGrotesk-Bold.ttf',
+    },
+  },
 };
+
+// Page-level overrides: the paste-in snippet sets window.RI_ASSESSMENT_CONFIG
+// so settings can be edited without touching this file.
+const overrides = (typeof window !== 'undefined' && window.RI_ASSESSMENT_CONFIG) || {};
+for (const [key, value] of Object.entries(overrides)) {
+  if (value && typeof value === 'object' && !Array.isArray(value) && CONFIG[key] && typeof CONFIG[key] === 'object') {
+    CONFIG[key] = { ...CONFIG[key], ...value };
+  } else if (key in CONFIG) {
+    CONFIG[key] = value;
+  }
+}
+
+/** Absolute URL for a configured asset path. */
+export const resolveUrl = (u) => new URL(u, document.baseURI).href;
 
 /** True when a configured URL is real (not blank, not a TODO placeholder). */
 export const isLiveUrl = (u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim());

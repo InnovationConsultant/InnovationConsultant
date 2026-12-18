@@ -21,7 +21,8 @@ const state = {
 };
 
 const STEP_LABELS = [...PILLARS.map((p) => p.name), 'About you'];
-const app = document.getElementById('app');
+// Mount point: <main data-ri-assessment> in index.html, or the pasted snippet's <div>.
+const app = document.querySelector('[data-ri-assessment]');
 const h = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -50,7 +51,9 @@ function render({ initial = false } = {}) {
   if (initial) return;
   const heading = app.querySelector('h1, h2');
   if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
-  window.scrollTo({ top: 0 });
+  // Bring the top of the assessment into view if the visitor has scrolled past it.
+  const top = app.getBoundingClientRect().top + window.scrollY - CONFIG.SCROLL_OFFSET;
+  if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top) });
   postToParent({ type: 'ri-assessment:scrollTop' });
 }
 

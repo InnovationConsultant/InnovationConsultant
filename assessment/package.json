@@ -7,6 +7,10 @@
   "scripts": {
     "test": "node --test tests/scoring.test.js",
     "serve": "node scripts/serve.js",
-    "samples": "node scripts/make-samples.js"
+    "samples": "node scripts/make-samples.js",
+    "build:snippet": "node scripts/build-snippet.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
