@@ -1,0 +1,13 @@
+{
+  "name": "ri-business-systems-assessment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Resilient Innovation Business Systems Assessment: static web app, no backend.",
+  "scripts": {
+    "test": "node --test tests/scoring.test.js",
+    "serve": "node scripts/serve.js",
+    "samples": "node scripts/make-samples.js",
+    "build": "node scripts/build.js"
+  }
+}
