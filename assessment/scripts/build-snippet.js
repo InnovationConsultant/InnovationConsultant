@@ -126,10 +126,17 @@ window.RI_ASSESSMENT_CONFIG = {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 ${css}</style>
-<div id="ri-assessment" data-ri-assessment tabindex="-1"><noscript>This assessment needs JavaScript turned on.</noscript></div>
+<div id="ri-assessment" data-ri-assessment tabindex="-1"><p data-ri-loading style="margin:0;padding:24px 0;font:16px/1.5 Inter,system-ui,sans-serif;color:#5B6675">Loading the Business Systems Assessment…</p><noscript>This assessment needs JavaScript turned on.</noscript></div>
 <script>
 (function (c) { c.PDF_ASSETS = ${JSON.stringify(pdfAssets)}; c.LOGO_URL = c.LOGO_URL || ${JSON.stringify(logoDataUri)}; })(window.RI_ASSESSMENT_CONFIG = window.RI_ASSESSMENT_CONFIG || {});
-${js}</script>
+try {
+${js}
+} catch (err) {
+  console.error('[RI assessment] failed to start', err);
+  var riRoot = document.getElementById('ri-assessment');
+  if (riRoot) riRoot.innerHTML = '<p style="margin:0;padding:24px 0;font:16px/1.5 system-ui,sans-serif;color:#A3261B">The assessment could not start: ' + String(err && err.message || err).replace(/[<>&]/g, '') + '</p>';
+}
+</script>
 `;
 
 await mkdir(join(ROOT, 'dist'), { recursive: true });
