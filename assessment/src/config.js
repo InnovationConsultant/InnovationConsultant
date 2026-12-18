@@ -9,7 +9,7 @@ export const CONFIG = {
   WEBHOOK_URL: 'TODO: https://hooks.zapier.com/hooks/catch/XXXXXX/XXXXXX/',
 
   // "Book a call" link, used on the results screen and in the PDF.
-  BOOKING_URL: 'TODO: https://resinnovation.org/book-a-call',
+  BOOKING_URL: 'https://calendar.app.google/D7xo3R4H2ydD5M9z5',
 
   // Case study / resource links for the "Suggested next step" lines.
   // An empty string or a value starting with "TODO" renders as plain text, unlinked.

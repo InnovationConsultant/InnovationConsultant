@@ -81,6 +81,8 @@ const result = await build({
 });
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 
+const logoDataUri = `data:image/png;base64,${(await readFile(join(ROOT, 'assets/ri-logo.png'))).toString('base64')}`;
+
 const pdfAssets = {
   jspdf: CDN.jspdf, svg2pdf: CDN.svg2pdf, fonts: FONTS,
   integrity: { [CDN.jspdf]: await sri('vendor/jspdf.umd.min.js'), [CDN.svg2pdf]: await sri('vendor/svg2pdf.umd.min.js') },
@@ -98,10 +100,11 @@ window.RI_ASSESSMENT_CONFIG = {
   WEBHOOK_URL: 'TODO: https://hooks.zapier.com/hooks/catch/XXXXXX/XXXXXX/',
 
   // "Book a call" link (results screen and PDF).
-  BOOKING_URL: 'TODO: https://resinnovation.org/book-a-call',
+  BOOKING_URL: 'https://calendar.app.google/D7xo3R4H2ydD5M9z5',
 
-  // Full URL of the logo PNG in your Media Library (circular mark, white background).
-  LOGO_URL: 'TODO: https://resinnovation.org/wp-content/uploads/ri-logo.png',
+  // Logo for the PDF. Leave '' to use the Resilient Innovation logo built into
+  // this block, or put the full URL of another PNG/JPG (circular mark, white background).
+  LOGO_URL: '',
 
   // "Suggested next step" links. Leave 'TODO' to show plain, unlinked text.
   CASE_STUDY_URLS: {
@@ -125,7 +128,7 @@ window.RI_ASSESSMENT_CONFIG = {
 ${css}</style>
 <div id="ri-assessment" data-ri-assessment tabindex="-1"><noscript>This assessment needs JavaScript turned on.</noscript></div>
 <script>
-(window.RI_ASSESSMENT_CONFIG = window.RI_ASSESSMENT_CONFIG || {}).PDF_ASSETS = ${JSON.stringify(pdfAssets)};
+(function (c) { c.PDF_ASSETS = ${JSON.stringify(pdfAssets)}; c.LOGO_URL = c.LOGO_URL || ${JSON.stringify(logoDataUri)}; })(window.RI_ASSESSMENT_CONFIG = window.RI_ASSESSMENT_CONFIG || {});
 ${js}</script>
 `;
 
