@@ -4,6 +4,7 @@ import {
   scoreAssessment, maturityFor, deriveComplexity, deriveReadiness, derivePathway, evaluate, buildPayload,
 } from '../src/scoring.js';
 import { allAnswers, LOW_SCORER, HIGH_SCORER } from './fixtures.js';
+import { encodeResults, decodeResults, resultsUrl, RESULTS_PARAM } from '../src/results-link.js';
 
 const scores = (s, r, d, o) => ({ strategy: s, revenue: r, systems: d, operations: o });
 // A minimal `result` for pathway tests.
@@ -231,7 +232,7 @@ test('payload shape', () => {
   const p = buildPayload({ ...HIGH_SCORER, evaluation, submittedAt: new Date('2026-12-18T15:00:00Z') });
   assert.equal(p.submitted_at, '2026-12-18T15:00:00.000Z');
   assert.equal(p.consent, true);
-  assert.deepEqual(Object.keys(p), ['submitted_at', 'consent', 'contact', 'qual', 'answers', 'scores', 'maturity', 'priority', 'priority_2', 'strongest', 'not_sure_count', 'visibility_flag', 'complexity', 'readiness', 'pathway', 'answers_json']);
+  assert.deepEqual(Object.keys(p), ['submitted_at', 'consent', 'contact', 'qual', 'answers', 'scores', 'maturity', 'priority', 'priority_2', 'strongest', 'not_sure_count', 'visibility_flag', 'complexity', 'readiness', 'pathway', 'answers_json', 'results_url']);
   assert.deepEqual(JSON.parse(p.answers_json), p.answers);
   assert.deepEqual(p.answers.D1, { label: 'We use one main system', points: null });
   assert.deepEqual(p.answers.S1, { label: "They're written, measurable, owned and reviewed regularly", points: 3 });
@@ -243,4 +244,60 @@ test('payload shape', () => {
   assert.equal(p.pathway, 'Comprehensive Diagnostic');
   const low = buildPayload({ ...LOW_SCORER, evaluation: evaluate(LOW_SCORER.answers, LOW_SCORER.qual) });
   assert.deepEqual(low.answers.S3, { label: 'Not sure', points: 0 });
+});
+
+// ---- Personal results links ---------------------------------------------
+
+test('results link round-trips answers, names, scope and date', () => {
+  for (const r of [LOW_SCORER, HIGH_SCORER]) {
+    const date = new Date(2026, 11, 18);
+    const d = decodeResults(encodeResults({ ...r, date }));
+    assert.deepEqual(d.answers, r.answers);
+    assert.equal(d.contact.organization, r.contact.organization);
+    assert.equal(d.contact.first_name, r.contact.first_name);
+    assert.equal(d.contact.role, r.contact.role);
+    assert.equal(d.qual.scope, r.qual.scope);
+    assert.equal(d.date.getTime(), date.getTime());
+    // same scores as the original
+    assert.deepEqual(scoreAssessment(d.answers).pillars, scoreAssessment(r.answers).pillars);
+  }
+});
+
+test('results link never contains the email address', () => {
+  const token = encodeResults(LOW_SCORER);
+  const raw = Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+  assert.ok(!raw.includes(LOW_SCORER.contact.email));
+  assert.equal(decodeResults(token).contact.email, '');
+});
+
+test('results link handles accents, ampersands and URL characters', () => {
+  const contact = { first_name: 'José', last_name: "O'Brien", organization: 'Café & Co. / Niños #1 ?=', role: 'Directora' };
+  const url = resultsUrl('https://resinnovation.org/?page_id=42&utm_source=x&fbclid=y#top', { answers: HIGH_SCORER.answers, contact, qual: HIGH_SCORER.qual });
+  const u = new URL(url);
+  assert.equal(u.hash, '');
+  assert.equal(u.searchParams.get('page_id'), '42');
+  assert.equal(u.searchParams.get('utm_source'), null);
+  assert.equal(u.searchParams.get('fbclid'), null);
+  const d = decodeResults(u.searchParams.get(RESULTS_PARAM));
+  assert.deepEqual(d.contact, { ...contact, email: '' });
+});
+
+test('results link stays short enough for an email/CRM field', () => {
+  const url = resultsUrl('https://resinnovation.org/business-systems-assessment/', LOW_SCORER);
+  assert.ok(url.length < 400, `length ${url.length}`);
+});
+
+test('damaged or tampered results links are rejected', () => {
+  assert.equal(decodeResults(''), null);
+  assert.equal(decodeResults('not-a-token'), null);
+  const good = encodeResults(HIGH_SCORER);
+  assert.equal(decodeResults(good.slice(0, -6)), null);
+  const bad = Buffer.from(JSON.stringify([1, '9'.repeat(16), 0, '20261218', 'a', 'b', 'c', 'd'])).toString('base64url');
+  assert.equal(decodeResults(bad), null);
+});
+
+test('payload carries the results url', () => {
+  const evaluation = evaluate(HIGH_SCORER.answers, HIGH_SCORER.qual);
+  const p = buildPayload({ ...HIGH_SCORER, evaluation, resultsUrl: 'https://resinnovation.org/a/?ria=x' });
+  assert.equal(p.results_url, 'https://resinnovation.org/a/?ria=x');
 });

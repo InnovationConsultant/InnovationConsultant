@@ -80,7 +80,7 @@ Gotchas:
 
 ## Alternative: upload the folder and embed with an iframe
 
-The assessment runs in an **iframe**. That keeps its styles and scripts isolated from your theme and Elementor, so neither can break the other. A pasted snippet without an iframe would share the page's CSS and is not recommended.
+Instead of pasting the snippet, you can upload the app as files and show it in an **iframe**. The iframe fully isolates it from your theme.
 
 1. **Set the config.** Fill in `WEBHOOK_URL` and `BOOKING_URL` in `src/config.js`, and drop your logo in at `assets/ri-logo.png`.
 2. **Upload the folder.** Upload these items from `assessment/` to your web host, keeping the folder structure: `index.html`, `styles.css`, `src/`, `assets/`, `vendor/`. A folder such as `public_html/ri-assessment/` works, uploaded through your host's File Manager or SFTP. You don't need `tests/`, `scripts/`, `samples/` or `embed/` on the server.
@@ -108,6 +108,7 @@ Notes:
 | `step_complete` | Each of the 5 steps completed | `{ step, step_name }` |
 | `assessment_submit` | Results shown | `{ overall, maturity, priority, consent }` |
 | `pdf_download` | Report downloaded | `{ overall }` |
+| `results_link_open` | Someone opened a personal results link | `{ overall }` |
 
 Inside the iframe, each event is posted to the parent page. The Elementor snippet forwards it to `gtag()` if GA4 is installed on the WordPress page. To wire GA4 later, install GA4 on the site and register these as custom events. No change is needed here.
 
@@ -117,6 +118,7 @@ Inside the iframe, each event is posted to the parent page. The Elementor snippe
 - The JSON is sent as `text/plain`, which avoids the CORS preflight request that Zapier hooks reject. Zapier still parses the fields.
 - If the network request fails, it retries once after 2 seconds, then logs the error to the console. Results are always shown regardless.
 - The submit button is disabled after the first click.
+- `results_url` is a personal link (`?ria=…`) that reopens the person's results and PDF button on the same page. Use it in your Brevo email; see ZAPIER_SETUP.md, Step 5b. When the app runs in an iframe, set `RESULTS_PAGE_URL` to the WordPress page that holds the iframe.
 - The payload matches the brief's shape, plus one extra field, `answers_json` (the `answers` object as a string). Zapier flattens nested JSON, and Airtable needs the raw answers in one field.
 
 ## Browser support

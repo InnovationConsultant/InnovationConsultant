@@ -2,7 +2,8 @@ import {
   PILLARS, PILLAR_BY_KEY, QUESTIONS, QUAL, NOT_SURE, ONE_SYSTEM, NOT_SURE_LABEL, ONE_SYSTEM_LABEL,
   NOTE_MAX, NOTE_LABEL, CONSENT_LABEL, INTRO, PRIORITY_COPY, VISIBILITY_NOTE, DISCLAIMER, strongestLine,
 } from './content.js';
-import { evaluate, buildPayload } from './scoring.js';
+import { evaluate, buildPayload, scoreAssessment } from './scoring.js';
+import { resultsUrl, decodeResults, RESULTS_PARAM } from './results-link.js';
 import { radarSvg, gaugeSvg, BAND_COLORS } from './charts.js';
 import { CONFIG, isLiveUrl, bookingUrl } from './config.js';
 import { track } from './track.js';
@@ -18,6 +19,8 @@ const state = {
   consent: false,
   submitted: false,
   evaluation: null,
+  date: new Date(),
+  resultsUrl: '',
 };
 
 const STEP_LABELS = [...PILLARS.map((p) => p.name), 'About you'];
@@ -391,6 +394,10 @@ function submit() {
   state.submitted = true;
   for (const k of Object.keys(state.contact)) state.contact[k] = state.contact[k].trim();
   state.evaluation = evaluate(state.answers, state.qual);
+  state.date = new Date();
+  state.resultsUrl = resultsUrl(CONFIG.RESULTS_PAGE_URL || window.location.href, state);
+  // Put the personal link in the address bar, so a refresh or bookmark keeps the results.
+  try { window.history.replaceState(null, '', state.resultsUrl); } catch { /* other origin (custom RESULTS_PAGE_URL) */ }
   track('step_complete', { step: 5, step_name: 'About you' });
   track('assessment_submit', {
     overall: state.evaluation.overall, maturity: state.evaluation.maturity,
@@ -399,7 +406,7 @@ function submit() {
   // Results first; data goes out in the background and never blocks the screen.
   go(6);
   if (state.consent) {
-    const payload = buildPayload({ ...state, evaluation: state.evaluation });
+    const payload = buildPayload({ ...state, evaluation: state.evaluation, submittedAt: state.date });
     sendSubmission(payload);
   }
 }
@@ -411,7 +418,7 @@ async function downloadPdf(ev) {
   status.textContent = 'Building your report…';
   try {
     const { downloadReport } = await import('./pdf.js');
-    await downloadReport({ contact: state.contact, qual: state.qual, answers: state.answers, evaluation: state.evaluation });
+    await downloadReport({ contact: state.contact, qual: state.qual, answers: state.answers, evaluation: state.evaluation, date: state.date });
     status.textContent = 'Your report has downloaded.';
     track('pdf_download', { overall: state.evaluation.overall });
   } catch (err) {
@@ -431,5 +438,31 @@ if (window.parent !== window && 'ResizeObserver' in window) {
     .observe(document.body);
 }
 
+// ---- Opened from a personal results link (?ria=…): go straight to results ------
+function loadFromLink() {
+  const token = new URLSearchParams(window.location.search).get(RESULTS_PARAM);
+  if (!token) return false;
+  const data = decodeResults(token);
+  if (!data) {
+    console.warn('[results link] invalid or damaged link; showing the start screen');
+    return false;
+  }
+  try {
+    state.evaluation = scoreAssessment(data.answers);
+  } catch (err) {
+    console.warn('[results link] could not score the link', err);
+    return false;
+  }
+  Object.assign(state.contact, data.contact);
+  state.qual.scope = data.qual.scope;
+  state.answers = data.answers;
+  state.date = data.date;
+  state.submitted = true;
+  state.step = 6;
+  track('results_link_open', { overall: state.evaluation.overall });
+  return true;
+}
+
 wireLogos();
+loadFromLink();
 render({ initial: true });

@@ -11,6 +11,11 @@ export const CONFIG = {
   // "Book a call" link, used on the results screen and in the PDF.
   BOOKING_URL: 'https://calendar.app.google/D7xo3R4H2ydD5M9z5',
 
+  // Page that personal results links (?ria=…) point to. Leave '' to use the page
+  // the assessment is running on (right for the pasted snippet). Set it when the
+  // app runs in an iframe, to the WordPress page that holds the iframe.
+  RESULTS_PAGE_URL: '',
+
   // Case study / resource links for the "Suggested next step" lines.
   // An empty string or a value starting with "TODO" renders as plain text, unlinked.
   CASE_STUDY_URLS: {

@@ -41,6 +41,7 @@ In Brevo, go to **Contacts → Settings → Contact attributes → Add a new att
 | PLATFORMS | Text |
 | RIA_NOTE | Text |
 | RIA_DATE | Date |
+| RIA_RESULTS_URL | Text |
 
 **Name rules:** Brevo attribute names use upper-case letters, digits and underscores, and start with a letter. All of these names are short (14 characters or fewer). Don't rename them after the Zap is built: Zapier maps by name, and a renamed attribute silently stops updating.
 
@@ -158,6 +159,7 @@ Create a table named **Assessments** with these fields:
 | Budget | Single select | `qual__budget` |
 | Note | Long text | `qual__note` |
 | Answers (JSON) | Long text | `answers_json` |
+| Results link | URL | `results_url` |
 
 For single-select fields, add the options exactly as listed in Step 0a, so a new value never fails to match. Single line text everywhere is the simpler, more forgiving choice.
 
@@ -237,8 +239,35 @@ Then set the fields:
 | PLATFORMS | `qual__platforms` (arrives comma-separated) |
 | RIA_NOTE | `qual__note` |
 | RIA_DATE | Formatter date output from Step 3 |
+| RIA_RESULTS_URL | `results_url` |
 
 If your Brevo account has organization and job title attributes (for example COMPANY and JOB_TITLE), map `contact__organization` and `contact__role` to them too.
+
+## Step 5b: Put the results link in the email
+
+Every submission sends `results_url`, a personal link such as
+`https://resinnovation.org/your-assessment-page/?ria=WzEs…` (usually 150–300 characters).
+Opening it shows that person's results screen, with the **Download my report (PDF)** and **Book a call** buttons, so the email only needs this one link.
+
+**Steps:**
+1. In Brevo, create the RIA_RESULTS_URL attribute (Text) and map it in the Brevo step (both are listed above).
+2. In your Brevo email (template or automation), add a button:
+   - Text: "View your results"
+   - Link: `{{ contact.RIA_RESULTS_URL }}`
+3. Send the email from a Brevo automation:
+   - Trigger: "Contact added to list: Assessment – Completed".
+   - The attribute is saved in the same step that adds the contact to the list, so it's there when the email sends.
+4. **Test once end to end.** Submit the assessment with your own email and confirm:
+   - the Brevo contact shows the whole link (nothing cut off at the end)
+   - the email button opens your results
+   - the PDF downloads from that page
+
+What to know about these links:
+- **Who can see them:** anyone with the link can see those results. That's the same as forwarding the PDF.
+- **What's in them:** the respondent's answers, name, organization, role and scope. Never their email address or other details.
+- **Lifetime:** links can't be revoked, and they don't expire.
+- **Same page:** the link opens the same WordPress page as the assessment. No extra page or upload is needed. If you move the assessment to a new address, old links stop working unless you redirect the old address.
+- **Short alternative:** if Brevo ever cuts the link short, add a **URL Shortener by Zapier** step on `results_url` first, then send the short link.
 
 ## Step 6: Airtable → Create Record
 

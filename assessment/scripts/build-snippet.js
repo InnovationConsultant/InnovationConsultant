@@ -116,6 +116,9 @@ window.RI_ASSESSMENT_CONFIG = {
     foundationBuild: 'TODO',
   },
 
+  // Page that personal results links point to. Leave '' to use this page.
+  RESULTS_PAGE_URL: '',
+
   // Pixels to leave above the assessment when it scrolls to each new step
   // (height of your sticky site header).
   SCROLL_OFFSET: 100,

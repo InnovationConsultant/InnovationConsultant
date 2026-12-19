@@ -119,7 +119,7 @@ export function evaluate(answers, qual) {
 }
 
 /** JSON payload for the Zapier webhook (shape fixed by the brief, section 10). */
-export function buildPayload({ answers, qual, contact, consent, evaluation, submittedAt = new Date() }) {
+export function buildPayload({ answers, qual, contact, consent, evaluation, resultsUrl = '', submittedAt = new Date() }) {
   const answerOut = {};
   for (const q of QUESTIONS) {
     const v = answers[q.id];
@@ -152,6 +152,8 @@ export function buildPayload({ answers, qual, contact, consent, evaluation, subm
     // Extra field, not in the brief's shape: Zapier flattens nested JSON, so
     // this gives Airtable the raw answers as one JSON string.
     answers_json: JSON.stringify(answerOut),
+    // Extra field: personal link that reopens these results (and the PDF button).
+    results_url: resultsUrl,
   };
 }
 
