@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This policy blocks every network request, so the page is guaranteed to work offline. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<link rel="icon" href="data:,">
+<title>The Students Who Almost Came Back</title>
+<style>
+:root{--green:#1a4220;--gold:#d4a72c;--navy:#101a33;--cream:#f6f3e8;--red:#9c3f35;--line:#d9d3bf;--soft:#5b6272}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--cream);color:var(--navy);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+canvas{position:absolute;display:block}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-variant-numeric:tabular-nums}
+#stage>*{position:absolute}
+h1{left:40px;top:22px;font-size:36px;letter-spacing:-.5px;color:var(--green)}
+#pills{left:40px;top:76px;display:flex;gap:12px;font-size:22px;font-weight:600}
+#pills span{padding:5px 16px;border-radius:20px;background:#fff;border:2px solid var(--line);white-space:nowrap}
+#pills #pProcess.owners{background:var(--green);border-color:var(--green);color:#fff}
+#pills #pSeed{border-style:dashed;font-weight:500}
+#day{right:460px;top:4px;font-size:92px;font-weight:800;line-height:1;letter-spacing:-2px;color:var(--navy);text-align:right}
+#track{right:460px;top:104px;width:270px;height:8px;border-radius:4px;background:var(--line)}
+#track i{display:block;height:100%;width:0;border-radius:4px;background:var(--green)}
+#caption{left:40px;top:132px;width:1420px;height:58px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s;pointer-events:none}
+#caption.on{opacity:1}
+#caption b{background:var(--navy);color:#fff;font-size:32px;font-weight:600;padding:9px 32px;border-radius:12px;border-left:8px solid var(--gold);white-space:nowrap}
+#panel{right:24px;top:24px;width:400px;height:956px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px 28px;display:flex;flex-direction:column;justify-content:space-between}
+#panel .lab{font-size:24px;color:var(--soft);font-weight:500}
+#panel .row{display:flex;justify-content:space-between;align-items:baseline;font-size:27px;font-weight:600}
+#panel .row b{font-size:36px}
+#panel .row span{white-space:nowrap}
+#panel .row.bad{font-size:25px}
+#panel hr{border:0;border-top:2px solid var(--line)}
+#panel .w{display:grid;gap:7px;margin-top:8px}
+#panel .bar{height:8px;border-radius:4px;background:#efebdc;overflow:hidden}
+#panel .bar i{display:block;height:100%;width:0;background:var(--navy);transition:width .25s}
+.good{color:#22692d}.bad{color:var(--red)}
+#sLost{font-size:62px;font-weight:800;letter-spacing:-1.5px;line-height:1.1}
+#sLeftOver{font-size:24px;font-weight:600}
+#lostMini,#noteMini{display:none}
+#controls{left:24px;right:24px;top:992px;height:52px;display:flex;gap:6px;align-items:center;justify-content:center}
+button{font-family:inherit;font-weight:600;font-size:17px;line-height:1;color:var(--navy);background:#fff;border:2px solid var(--line);border-radius:10px;padding:0 10px;height:44px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button.on{background:var(--green);border-color:var(--green);color:#fff}
+kbd{font-family:inherit;font-weight:600;font-size:16px;line-height:1;opacity:.75;margin-left:6px;padding:1px 5px;border:1px solid currentColor;border-radius:5px}
+#speedLab{font-size:17px;font-weight:600;min-width:92px;white-space:nowrap;text-align:center}
+.gap{width:6px}
+#note{left:0;width:100%;bottom:7px;text-align:center;font-size:17px;color:#4d5464}
+#banner{left:80px;width:1330px;top:404px;background:var(--navy);color:#fff;border-radius:20px;border-top:10px solid var(--gold);padding:34px 48px 38px;text-align:center;box-shadow:0 18px 60px rgba(16,26,51,.35)}
+#banner .eyebrow{font-size:26px;color:#ecd48b;font-weight:600}
+#banner .big span{white-space:nowrap}
+#banner .big{font-size:42px;font-weight:700;margin-top:10px;line-height:1.25}
+#banner .extra{font-size:26px;margin-top:10px;color:#dfe3ee}
+.primary{background:var(--gold);border-color:var(--gold);color:var(--navy);font-size:28px;font-weight:700;height:66px;padding:0 34px;border-radius:14px;margin-top:22px}
+#card{inset:0;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+#card h2{font-size:48px;color:var(--green);letter-spacing:-.5px}
+#card .sides{display:flex;gap:40px}
+#card .side{width:720px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:38px 44px;text-align:center}
+#card .side.own{border:5px solid var(--green)}
+#card h3{font-size:34px}
+#card .meta{font-size:28px;color:var(--soft);font-weight:500;margin-top:6px}
+#card .n{font-size:132px;font-weight:800;line-height:1;margin-top:24px}
+#card .what{font-size:34px;font-weight:600}
+#card .money{font-size:76px;font-weight:800;margin-top:20px;letter-spacing:-2px}
+#card .also{font-size:26px;margin-top:20px;padding-top:20px;border-top:2px solid var(--line);color:var(--navy);line-height:1.45}
+#card .same{font-size:30px;font-weight:600}
+#settings{left:600px;top:190px;width:720px;background:#fff;border:3px solid var(--green);border-radius:20px;padding:34px 42px;box-shadow:0 18px 60px rgba(16,26,51,.3)}
+#settings h2{font-size:34px;color:var(--green);margin-bottom:16px}
+#settings label{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:500;padding:9px 0}
+#settings input{width:180px;height:52px;font-family:inherit;font-weight:600;font-size:26px;color:var(--navy);text-align:right;padding:0 14px;border:2px solid #8b8f9b;border-radius:10px;background:#fff}
+#settings p{font-size:20px;line-height:1.4;color:#4d5464;margin:14px 0 20px}
+[hidden]{display:none!important}
+/* compact view: path, students, Day counter, lost-dollar ticker */
+.compact #stage{width:480px;height:270px}
+.compact h1,.compact #pills,.compact #track,.compact #caption,.compact #panel,.compact #controls,.compact #note,.compact #banner,.compact #card,.compact #settings{display:none!important}
+.compact #day{left:12px;right:auto;top:6px;font-size:32px;letter-spacing:-.5px}
+.compact #lostMini{display:block;right:12px;top:9px;font-size:24px;font-weight:800;color:var(--red)}
+.compact #lostMini small{font-size:12px;font-weight:600;margin-right:6px}
+.compact #noteMini{display:block;left:0;width:100%;bottom:2px;text-align:center;font-size:7.6px;color:#4d5464;white-space:nowrap}
+.compact.docked #frame{position:absolute;border:2px solid var(--line);border-radius:10px;background:var(--cream)}
+.record,.record *{cursor:none!important}
+.record #controls,.record #replay,.record #cardAgain{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="frame"></div>
+<canvas id="cv" role="img" aria-label="Animated path of students walking between Admissions, Registrar, Advising, Financial Aid and Registered, with an exit labeled Stopped responding"></canvas>
+<div id="stage">
+  <h1>The Students Who Almost Came Back</h1>
+  <div id="pills"><span id="pCampus"></span><span id="pProcess"></span><span id="pSeed" hidden></span></div>
+  <div id="day">Day 0</div>
+  <div id="track"><i></i></div>
+  <div id="caption" aria-live="polite"><b></b></div>
+  <div id="lostMini"><small>Lost</small><span></span></div>
+
+  <aside id="panel" aria-label="Run statistics">
+    <div class="row"><span>Days elapsed</span><b id="sDay"></b></div>
+    <hr>
+    <div><div class="lab">Waiting at each station</div><div class="w" id="sWait"></div></div>
+    <hr>
+    <div class="row good"><span>✓ Registered</span><b id="sReg"></b></div>
+    <div class="row bad"><span>👋 Stopped responding</span><b id="sStop"></b></div>
+    <hr>
+    <div><div class="lab">Lost net contribution</div><div id="sLost" class="bad"></div><div class="lab" id="sLostHow"></div></div>
+    <hr>
+    <div><div class="row"><span>Staff hours spent</span><b id="sHours"></b></div><div class="lab" id="sHoursHow"></div></div>
+  </aside>
+
+  <div id="controls">
+    <button id="bPlay"></button>
+    <button id="bNext">Next beat<kbd>→</kbd></button>
+    <button id="bReset">Reset<kbd>R</kbd></button>
+    <span class="gap"></span>
+    <button id="b1">Central<kbd>1</kbd></button>
+    <button id="b2">College-led<kbd>2</kbd></button>
+    <button id="b3">Simple<kbd>3</kbd></button>
+    <button id="bProc"></button>
+    <span class="gap"></span>
+    <button id="bSlow" aria-label="Slower">−</button><span id="speedLab"></span><button id="bFast" aria-label="Faster">+</button>
+    <span class="gap"></span>
+    <button id="bShuffle">Shuffle</button>
+    <button id="bScripted" hidden>Scripted run</button>
+    <button id="bCompact">Compact<kbd>C</kbd></button>
+    <button id="bHide">Hide<kbd>H</kbd></button>
+    <button id="bSet">Settings<kbd>S</kbd></button>
+  </div>
+
+  <div id="banner" role="status" hidden>
+    <div class="eyebrow"></div><div class="big"></div><div class="extra"></div>
+    <button class="primary" id="replay">Replay with owners →</button>
+  </div>
+
+  <div id="card" hidden>
+    <h2>Same students. Same staff. Same credit policy.</h2>
+    <div class="sides"><div class="side" id="cCur"></div><div class="side own" id="cOwn"></div></div>
+    <div class="same">What changed: every step had an owner, and every student knew who it was.</div>
+    <button id="cardAgain">Close and reset<kbd>R</kbd></button>
+  </div>
+
+  <div id="settings" role="dialog" aria-label="Settings" hidden>
+    <h2>Settings</h2>
+    <label>Number of students (10 to 200)<input id="iStudents" type="number" min="10" max="200" step="1"></label>
+    <label>Net contribution per student ($)<input id="iNet" type="number" min="0" max="100000" step="100"></label>
+    <label>Staff minutes per request<input id="iMin" type="number" min="1" max="600" step="5"></label>
+    <label>Registration close day<input id="iClose" type="number" min="5" max="60" step="1"></label>
+    <label>Speed (seconds per day)<input id="iSpeed" type="number" min="0.3" max="6" step="0.1"></label>
+    <p>Changing a value resets the run. Staff capacity stays the same, so more students means longer lines.</p>
+    <button id="setDefaults">Restore defaults</button> <button id="setClose">Close<kbd>S</kbd></button>
+  </div>
+
+  <div id="note">Illustrative simulation. Fictional students. Assumptions are editable and should be validated by each campus.</div>
+  <div id="noteMini">Illustrative simulation. Fictional students. Assumptions are editable and should be validated by each campus.</div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   PARAMETERS: the numbers you can safely change
+   ---------------------------------------------------------------------
+   Change a number, save the file, reload the page. Then open the browser
+   console (F12): the page re-checks every default scenario and says
+   whether the scripted results (12/3, 14/4, 2/1) still hold.
+   Changing anything here except costs and speed WILL change the results.
+   ===================================================================== */
+
+/* These five also appear in the Settings panel (press S). */
+const DEFAULTS = {
+  students: 40,             // how many former students want to come back (10 to 200)
+  netContribution: 3000,    // dollars lost when one student stops responding
+  minutesPerRequest: 90,    // staff minutes each time an office finishes a request
+  closeDay: 21,             // the day registration closes
+  secondsPerDay: 1.5        // speed: real seconds per simulated day (smaller = faster)
+};
+
+/* Who the students are. Same rules on every campus and in both processes. */
+const STUDENTS = {
+  startWindowDays: 3,       // students walk up at random during the first 3 days
+  patienceMin: 0.5,         // least patient student: gives up after half a day of waiting
+  patienceMax: 30           // most patient student: about 30 days of waiting
+};
+
+/* Jordan, the student the audience follows. */
+const JORDAN = {
+  startDay: 2.5,            // day Jordan walks up to Admissions
+  patience: 17.75,          // days of waiting Jordan can take
+  reviewMultiplier: 3       // Jordan attended two institutions: two records to review, then match
+                            // to each other. Takes 3x as long, in BOTH processes (same policy)
+};
+
+/* What waiting does to people. */
+const RULES = {
+  walkDays: 0.4,            // time to walk from one office to the next
+  reminderDay: 7,           // day the generic "Register now!" message goes out (current process only)
+  reminderHit: 2,           // days of patience that message costs a student whose review is pending
+  bounceHit: 1,             // days of patience lost when a student is sent back (current process only)
+  updateEveryDays: 4,       // with owners: a status update on arrival, then every 4 days
+  updateEffect: 0.7,        // with owners: each update multiplies the drain speed by this
+  slowestDrain: 0.2         // with owners: the drain never gets slower than this (1 = full speed)
+};
+
+/* The three campus types.
+   perDay = how many students the office can START per day (its staff capacity)
+   days   = how long one review takes once it starts
+   Order: Admissions, Registrar, Advising, Financial Aid.
+   There is only ONE capacity table per campus. Both processes use it, so
+   "with owners" can never be faster because of extra staff.
+   seed   = fixes the "random" students, so every run plays out the same way.
+   sentBack = chance that the Registrar sends a student back to Admissions, and
+              that Advising sends a student back to the Registrar (current process only). */
+const CAMPUSES = {
+  1: { name: "Central registrar", note: "One transfer-credit team reviews every record",
+       seed: 6955,
+       perDay: [14, 2.6, 10, 10], days: [0.3, 2, 0.3, 0.3],
+       sentBack: { registrar: 0, advising: 0 },
+       owners: ["Admissions", "Transfer team", "Advisor", "Aid team"] },
+  2: { name: "College-led review", note: "Each college evaluates credits for its own program",
+       seed: 741,
+       perDay: [12, 7, 5, 8], days: [0.6, 2, 1.5, 0.6],
+       sentBack: { registrar: 0.4, advising: 0.35 },
+       owners: ["Admissions", "College team", "Advisor", "Aid team"] },
+  3: { name: "Simple readmission", note: "Open readmission and fast transcript intake",
+       seed: 303,
+       perDay: [20, 16, 16, 16], days: [0.3, 1.2, 0.4, 0.4],
+       sentBack: { registrar: 0, advising: 0 },
+       owners: ["Admissions", "Records team", "Advisor", "Aid team"] }
+};
+
+/* Scripted pause points. "Registration closes" is added automatically on the close day. */
+const BEAT_DAYS = [0, 7, 14];
+
+/* The results the default runs must hit (students who stopped responding). */
+const TARGETS = {
+  1: { current: 12, owners: 3 },
+  2: { current: 14, owners: 4 },
+  3: { current: 2,  owners: 1 }
+};
+
+/* ==================== END OF PARAMETERS ============================== */
+
+
+/* =====================================================================
+   ENGINE: pure logic, no drawing. Advances in fixed steps of 1/50 day, so
+   speed, pausing and screen size can never change a result.
+   ===================================================================== */
+const STEPS = 50, DT = 1 / STEPS;
+const REGISTRAR = 1, ADVISING = 2, REGISTERED = 4;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* 0 fine, 1 waiting, 2 worried, 3 frustrated, 4 gave up */
+function moodOf(s) {
+  const f = s.patience / s.patience0;
+  return f > 0.7 ? 0 : f > 0.42 ? 1 : f > 0.2 ? 2 : f > 0 ? 3 : 4;
+}
+
+class Sim {
+  constructor(campusId, process, settings, seed) {
+    this.campusId = campusId;
+    this.campus = CAMPUSES[campusId];
+    this.owners = process === "owners";
+    this.set = settings;
+    this.stepNo = 0;
+    this.ended = false;
+    this.handled = 0;                       // requests finished by any office
+    this.sentBack = [0, 0, 0, 0];           // times each office sent someone back
+    this.lines = [[], [], [], []];          // everyone waiting at each office, in order
+    this.nextStart = [0, 0, 0, 0];
+    this.registered = []; this.left = [];
+    this.events = [];
+
+    /* All randomness is drawn here, up front, per student. The same seed gives
+       the same students in both processes. */
+    const rnd = mulberry32(seed === undefined ? this.campus.seed : seed);
+    this.students = [];
+    for (let i = 0; i < settings.students; i++) {
+      const s = {
+        id: i, jordan: false,
+        startDay: rnd() * STUDENTS.startWindowDays,
+        patience0: STUDENTS.patienceMin + rnd() * (STUDENTS.patienceMax - STUDENTS.patienceMin),
+        pace: [0, 0, 0, 0].map(() => 0.8 + rnd() * 0.4),   // some records take longer
+        bounceRoll: [1, rnd(), rnd(), 1],
+        station: -1, phase: "start", readyAt: 0, doneAt: 0,
+        drain: 1, updates: 0, nextUpdate: Infinity, promise: 0, leftDay: null, regDay: null
+      };
+      if (i === 0) {
+        s.jordan = true; s.startDay = JORDAN.startDay; s.patience0 = JORDAN.patience;
+        s.pace = [1, JORDAN.reviewMultiplier, 1, 1];
+      }
+      s.patience = s.patience0; s.mood = 0;
+      this.students.push(s);
+    }
+    this.waitingToStart = this.students.slice().sort((a, b) => a.startDay - b.startDay || a.id - b.id);
+  }
+
+  get day() { return this.stepNo / STEPS; }
+  emit(type, s, extra) { this.events.push(Object.assign({ type, id: s ? s.id : -1, day: this.day }, extra)); }
+
+  sendTo(s, office) {
+    s.station = office; s.readyAt = this.day + RULES.walkDays;
+    if (office === REGISTERED) {
+      s.phase = "registered"; s.regDay = this.day; this.registered.push(s);
+      this.emit("registered", s);
+      return;
+    }
+    s.phase = "line";
+    /* Honest estimate: everyone ahead, at the office's real capacity. */
+    const c = this.campus, ahead = this.lines[office].filter(o => o.phase === "line").length;
+    s.promise = Math.ceil(Math.max(s.readyAt, this.nextStart[office]) + (ahead + 1) / c.perDay[office]
+                          + c.days[office] * s.pace[office]);
+    this.lines[office].push(s);
+    s.nextUpdate = s.readyAt;
+    this.emit("arrive", s, { office });
+  }
+
+  tick() {
+    if (this.ended) return;
+    this.stepNo++;
+    const t = this.day, c = this.campus;
+
+    while (this.waitingToStart.length && this.waitingToStart[0].startDay <= t) this.sendTo(this.waitingToStart.shift(), 0);
+
+    for (let k = 0; k < 4; k++) {
+      /* finish reviews */
+      for (const s of this.lines[k].filter(o => o.phase === "review" && o.doneAt <= t)) {
+        this.lines[k].splice(this.lines[k].indexOf(s), 1);
+        this.handled++;
+        const chance = k === REGISTRAR ? c.sentBack.registrar : k === ADVISING ? c.sentBack.advising : 0;
+        if (!this.owners && s.bounceRoll[k] < chance) {
+          s.bounceRoll[k] = 1;               // sent back at most once per office
+          s.patience = Math.max(0, s.patience - RULES.bounceHit);
+          this.sentBack[k]++;
+          this.sendTo(s, k - 1);
+          this.emit("bounce", s, { from: k, to: k - 1 });
+        } else this.sendTo(s, k + 1);
+      }
+      /* start the next review if the office has capacity */
+      const next = this.lines[k].find(o => o.phase === "line" && o.readyAt <= t);
+      if (next && this.nextStart[k] <= t) {
+        next.phase = "review";
+        next.doneAt = t + c.days[k] * next.pace[k];
+        this.nextStart[k] = Math.max(this.nextStart[k], t - DT) + 1 / c.perDay[k];
+      }
+    }
+
+    /* the generic reminder */
+    if (!this.owners && this.stepNo === RULES.reminderDay * STEPS) {
+      const ids = this.lines[REGISTRAR].map(s => { s.patience = Math.max(0.01, s.patience - RULES.reminderHit); return s.id; });
+      this.emit("reminder", null, { ids });
+    }
+
+    /* waiting wears people down; status updates slow that */
+    for (let k = 0; k < 4; k++) for (const s of this.lines[k].slice()) {
+      if (s.readyAt > t) continue;
+      if (this.owners && s.nextUpdate <= t) {
+        s.updates++; s.nextUpdate = t + RULES.updateEveryDays;
+        s.drain = Math.max(RULES.slowestDrain, s.drain * RULES.updateEffect);
+        this.emit("status", s, { office: k, promise: s.promise });
+      }
+      s.patience -= s.drain * DT;
+      const m = moodOf(s);
+      if (m !== s.mood) { s.mood = m; if (m < 4) this.emit("mood", s, { mood: m, office: k }); }
+      if (m === 4) {
+        this.lines[k].splice(this.lines[k].indexOf(s), 1);
+        s.phase = "left"; s.leftDay = t; this.left.push(s);
+        this.emit("left", s, { office: k });
+      }
+    }
+    if (this.stepNo >= this.set.closeDay * STEPS) { this.ended = true; this.emit("closed", null); }
+  }
+
+  result() {
+    const j = this.students[0], n = this.left.length;
+    return {
+      registered: this.registered.length, stopped: n,
+      lost: n * this.set.netContribution,
+      inProcess: this.students.length - this.registered.length - n,
+      staffHours: this.handled * this.set.minutesPerRequest / 60,
+      jordan: j.phase === "left" ? "stopped responding, Day " + Math.floor(j.leftDay)
+            : j.phase === "registered" ? "registered, Day " + Math.floor(j.regDay) : "still in process"
+    };
+  }
+}
+
+function runHeadless(campusId, process, settings, seed) {
+  const sim = new Sim(campusId, process, settings || DEFAULTS, seed);
+  while (!sim.ended) sim.tick();
+  return sim;
+}
+
+/* Runs every default scenario and logs the results. Also available in the
+   console as runTests(). */
+function runTests() {
+  const rows = []; let ok = true;
+  for (const id of [1, 2, 3]) for (const p of ["current", "owners"]) {
+    const r = runHeadless(id, p).result(), again = runHeadless(id, p).result();
+    let pass = r.stopped === TARGETS[id][p] && r.inProcess === 0 && JSON.stringify(r) === JSON.stringify(again);
+    if (id === 1) pass = pass && r.jordan.startsWith(p === "current" ? "stopped responding, Day 19" : "registered");
+    ok = ok && pass;
+    rows.push({ campus: CAMPUSES[id].name, process: p, target: TARGETS[id][p], stopped: r.stopped, lost: r.lost,
+                registered: r.registered, stillInProcess: r.inProcess, staffHours: r.staffHours, Jordan: r.jordan, pass });
+  }
+  console.table(rows);
+  console.log(ok ? "All scenario targets met." : "SCENARIO TARGETS NOT MET: see the table above.");
+  return { ok, rows };
+}
+
+
+/* =====================================================================
+   PRESENTATION: everything below only draws what the engine decides
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const C = { green: "#1a4220", gold: "#d4a72c", navy: "#101a33", cream: "#f6f3e8", red: "#9c3f35", line: "#d9d3bf", soft: "#5b6272", path: "#e6dfc8" };
+const TINTS = ["#dfe8d8", "#e3e4ee", "#efe6d0", "#d9e6e6", "#ece0dc"];
+const FACES = ["😊", "😐", "😟", "😤", "👋"];
+const OFFICES = ["Admissions", "Registrar", "Advising", "Financial Aid", "Registered ✓"];
+const OFFICE_NOTES = ["Contact, readmission", "Transcript and credit review", "Degree plan", "Cost and aid package", "Finish"];
+const FONT = '"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const STATUS_TEXT = [
+  d => `📩 Your readmission is with the admissions team. Answer by Day ${d}.`,
+  (d, o) => `📩 Your review is with the ${o.toLowerCase()}. Decision by Day ${d}.`,
+  d => `📩 Your degree plan is with your advisor. Ready by Day ${d}.`,
+  d => `📩 Your aid package is with the aid team. Ready by Day ${d}.`
+];
+
+const q = new URLSearchParams(location.search);
+const RECORD = q.get("record") === "1";
+const FRAMED_COMPACT = q.get("mode") === "compact" && !RECORD;   // opened as compact: fill the frame
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+const settings = Object.assign({}, DEFAULTS);
+const ui = {
+  campus: !RECORD && ["1", "2", "3"].includes(q.get("campus")) ? +q.get("campus") : 1,
+  process: !RECORD && q.get("process") === "owners" ? "owners" : "current",
+  seed: undefined, compact: FRAMED_COMPACT, controls: !RECORD
+};
+let sim, views, beats, playing, acc, hold, bubbles, mail, arrows, afterEnd, captionHide;
+
+const money = n => (n > 0 ? "−$" : "$") + Math.round(n).toLocaleString("en-US");
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+/* ---------- running a scenario ---------- */
+function load(andPlay) {
+  sim = new Sim(ui.campus, ui.process, settings, ui.seed);
+  views = sim.students.map(s => ({ s, x: 0, y: 0, r: 10, group: null, route: null, t: 0, dur: 1, pop: 0, alpha: 1, tint: TINTS[s.id % TINTS.length] }));
+  beats = BEAT_DAYS.filter(d => d > 0 && d < settings.closeDay);
+  acc = 0; hold = 0; bubbles = []; mail = null; arrows = [0, 0, 0, 0]; afterEnd = null; playing = false;
+  $("banner").hidden = $("card").hidden = true;
+  layoutTargets(true);
+  showCaption(captionFor(0));
+  const j = sim.students[0];
+  bubbles.push({ s: j, lane: -1, text: "Which of my credits count?", age: 0, ttl: 3, vip: true });
+  if (andPlay) { playing = true; hold = RECORD ? 2.5 : 0; captionHide = 2.5; }
+  refresh();
+}
+
+function captionFor(day) {
+  const own = ui.process === "owners", n = settings.students;
+  if (day === 0) return `${n} former students say they want to come back.`;
+  if (day === RULES.reminderDay) {
+    const pending = sim.lines[REGISTRAR].length;
+    if (own) return pending ? "No generic reminder. Every pending review has an owner and a date." : "No generic reminder is needed. The reviews are done.";
+    return pending > 3 ? "A generic reminder goes out. The review is still pending."
+                       : "A generic reminder goes out. Almost no reviews are still pending.";
+  }
+  if (day === settings.closeDay) return "Registration closes.";
+  return own ? "Who owns the next step? Now every student can answer." : "Who owns the next step?";
+}
+function showCaption(t) { $("caption").firstElementChild.textContent = t; $("caption").classList.add("on"); captionHide = 0; }
+function hideCaption() { $("caption").classList.remove("on"); captionHide = 0; }
+
+function play() { if (sim.ended || playing) return; playing = true; hold = 0; hideCaption(); $("settings").hidden = true; refresh(); }
+function pause() { playing = false; refresh(); }
+function reset() { load(RECORD); }
+function setCampus(n) { ui.campus = n; ui.seed = undefined; load(); }
+function setProcess(p, andPlay) { ui.process = p; load(andPlay); }
+
+/* One engine step, plus the scripted beats. Returns true if the run should stop here. */
+function step(jumping) {
+  sim.tick();
+  if (sim.ended) { finish(); return true; }
+  const d = sim.stepNo / STEPS;
+  if (beats.includes(d)) {
+    if (ui.compact && !jumping) return false;          // compact shows no captions, so it plays through
+    showCaption(captionFor(d));
+    if (RECORD) { hold = 2.6; captionHide = 3; return true; }
+    playing = false; refresh();
+    return true;
+  }
+  return false;
+}
+function nextBeat() {
+  if (sim.ended) {
+    if (afterEnd) { afterEnd = null; showCard(); }
+    else if (ui.process === "current" && $("card").hidden) setProcess("owners", true);
+    return;
+  }
+  $("settings").hidden = true;
+  const since = sim.events.length;
+  while (!step(true)) { /* run to the next beat */ }
+  playing = false; bubbles = [];
+  const recent = sim.events.slice(since).filter(e => e.day >= sim.day - 0.7);
+  sim.events.slice(since).forEach(e => { if (e.type === "reminder" || e.type === "bounce") react(e, true); });
+  sim.events = []; if (!sim.ended) recent.forEach(e => react(e));
+  refresh();
+}
+function finish() {
+  playing = false;
+  const r = sim.result(), b = $("banner").children;
+  hideCaption(); bubbles = [];
+  b[0].textContent = `Day ${settings.closeDay}: Registration closes.`;
+  b[1].textContent = `Registration closed. ${plural(r.stopped, "student", "students")} stopped responding. `;
+  const loss = document.createElement("span"); loss.textContent = money(r.lost); b[1].append(loss);
+  b[2].textContent = r.inProcess ? `${plural(r.inProcess, "student was", "students were")} still in process when it closed.` : "";
+  b[2].hidden = !r.inProcess;
+  $("replay").hidden = ui.process !== "current";
+  $("banner").hidden = false;
+  if (ui.process === "owners") afterEnd = { wait: RECORD ? 2 : 2.5, go: showCard };
+  else if (RECORD) afterEnd = { wait: 2, go: () => setProcess("owners", true) };
+  refresh();
+}
+function showCard() {
+  const cur = runHeadless(ui.campus, "current", settings, ui.seed).result(), own = sim.result();
+  const fill = (el, title, meta, r) => {
+    el.innerHTML = `<h3>${title}</h3><div class="meta">${meta}</div><div class="n bad">${r.stopped}</div>
+      <div class="what">👋 stopped responding</div><div class="money bad">${money(r.lost)}</div>
+      <div class="also">✓ ${r.registered} registered · ${r.staffHours.toLocaleString("en-US", { maximumFractionDigits: 0 })} staff hours${r.inProcess ? `<br>${r.inProcess} still in process at close` : ""}</div>`;
+  };
+  fill($("cCur"), "Current", `Day ${settings.closeDay} · 4 offices`, cur);
+  fill($("cOwn"), "With owners", "1 owner per step", own);
+  $("banner").hidden = true; $("card").hidden = false;
+}
+
+/* ---------- turning engine events into bubbles ---------- */
+function say(s, text, vip) {
+  const lane = s.phase === "left" ? 9 : s.station, old = bubbles.find(b => b.lane === lane);
+  if (old && !vip && (old.vip || old.age < 1.5)) return;
+  if (!vip && bubbles.length >= 4) return;
+  bubbles = bubbles.filter(b => b !== old && b.s !== s);
+  bubbles.push({ s, lane, at: s.station, text, age: 0, ttl: (vip ? 3 : 2.4) * Math.min(1, settings.secondsPerDay / 1.5 + 0.1), vip });
+}
+function react(e, quiet) {
+  const s = sim.students[e.id], v = views[e.id], vip = s && s.jordan;
+  if (e.type === "reminder") { mail = { ids: new Set(e.ids), from: e.day, age: 0 }; e.ids.forEach(i => { views[i].pop = 1; }); }
+  else if (e.type === "bounce") {
+    arrows[e.from] = 1; if (quiet) return;
+    say(s, e.to === 0 ? "They sent me back to Admissions?" : "Back to the Registrar again?", vip);
+  }
+  else if (quiet) return;
+  else if (e.type === "mood") {
+    v.pop = 1;
+    if (e.mood === 2) say(s, "Still waiting…", vip);
+    else if (e.mood === 3) say(s, vip ? "Does anyone have my file?" : "Who do I ask?", vip);
+  }
+  else if (e.type === "arrive" && e.office === REGISTRAR && !sim.owners) say(s, "Which of my credits count?", vip);
+  else if (e.type === "status" && (vip || e.office === REGISTRAR || e.id % 4 === 0)) say(s, STATUS_TEXT[e.office](e.promise, sim.campus.owners[e.office]), vip);
+  else if (e.type === "left") { v.pop = 1; say(s, vip ? "I'll try again another year." : "Never mind.", vip); }
+  else if (e.type === "registered" && (vip || e.id % 5 === 0)) say(s, "I'm registered!", vip);
+}
+
+/* ---------- layout: full view and compact view ---------- */
+const FULL = { W: 1920, H: 1080, x: [76, 255, 597, 939, 1153, 1368], w: [136, 206, 462, 206, 206, 208],
+  icon: 206, iconS: 1, name: 27, nameY: 326, noteY: 351, pathY: 384, top: 412, bottom: 882, cell: 64, tagH: 48, lane: 908, doorX: 832, doorY: 948, bubbles: true };
+const MINI = { W: 480, H: 270, x: [25, 85, 187, 291, 367, 443], w: [44, 68, 122, 68, 68, 66],
+  icon: 46, iconS: 0.34, name: 10.5, nameY: 89, noteY: 0, pathY: 99, top: 109, bottom: 226, cell: 17, tagH: 0, lane: 232, doorX: 256, doorY: 247, bubbles: false };
+const L = () => ui.compact ? MINI : FULL;
+
+const cv = $("cv"), g = cv.getContext("2d");
+let scale = 1, dpr = 1;
+function resize() {
+  const l = L(), W = innerWidth, H = innerHeight, docked = ui.compact && !FRAMED_COMPACT && W > 720 && H > 405;
+  document.body.classList.toggle("compact", ui.compact);
+  document.body.classList.toggle("docked", docked);
+  scale = docked ? 1 : Math.min(W / l.W, H / l.H);
+  dpr = window.devicePixelRatio || 1;
+  const w = Math.round(l.W * scale), h = Math.round(l.H * scale);
+  const left = docked ? W - w - 16 : Math.round((W - w) / 2), top = docked ? H - h - 16 : Math.round((H - h) / 2);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  Object.assign(cv.style, { left: left + "px", top: top + "px", width: w + "px", height: h + "px" });
+  Object.assign($("frame").style, { left: left - 4 + "px", top: top - 4 + "px", width: w + 8 + "px", height: h + 8 + "px" });
+  $("stage").style.transform = `translate(${left}px,${top}px) scale(${scale})`;
+  sprites.clear(); if (sim) layoutTargets(true);
+}
+
+const showTags = () => sim.owners && !ui.compact;
+let tagsFit = [false, false, false, false];
+function grid(zone, n, textW) {         // where the i-th person in a line stands
+  const l = L(), w = l.w[zone], h = l.bottom - l.top;
+  if (textW) for (let ch = l.tagH; ch >= 33; ch--) {   // rows tighten until every owner tag fits
+    const r = Math.min(20, ch * 0.45), cw = textW + 2 * r + 11, cols = Math.max(1, Math.floor(w / cw));
+    if (cols * Math.floor(h / ch) >= n) return { cols, cw: Math.min(cw + 6, w / cols), ch, r, tag: true };
+  }
+  let c = l.cell;
+  while (Math.floor(w / c) * Math.floor(h / c) < n) c *= 0.96;
+  return { cols: Math.floor(w / c), cw: c, ch: c, r: c * 0.42, tag: false };
+}
+function layoutTargets(snap) {
+  const l = L();
+  const place = (list, zone, group, tagW) => {
+    const gr = grid(zone, list.length, tagW);
+    if (zone > 0 && zone < 5) tagsFit[zone - 1] = gr.tag;
+    list.forEach((s, i) => {
+      const row = Math.floor(i / gr.cols); let col = i % gr.cols;
+      if (row % 2) col = gr.cols - 1 - col;                 // the line snakes, so people shuffle one spot at a time
+      const x0 = l.x[zone] - gr.cols * gr.cw / 2;
+      target(views[s.id], group, x0 + (gr.tag ? col * gr.cw + gr.r + 4 : (col + 0.5) * gr.cw), l.top + (row + 0.5) * gr.ch, gr.r, snap);
+    });
+  };
+  place(sim.waitingToStart, 0, "start");
+  for (let k = 0; k < 4; k++) {
+    let tagW = 0;
+    if (showTags()) { g.font = `600 16px ${FONT}`; tagW = g.measureText(sim.campus.owners[k]).width; }
+    place(sim.lines[k], k + 1, "s" + k, tagW);
+  }
+  place(sim.registered, 5, "done");
+  for (const s of sim.left) target(views[s.id], "exit", l.doorX, l.doorY, l.cell * 0.36, snap);
+}
+function target(v, group, x, y, r, snap) {
+  const l = L(); v.tr = r;
+  if (snap || calm.matches) {
+    v.x = x; v.y = y; v.r = r; v.route = null; v.goal = [x, y];
+    if (group === "exit") v.alpha = snap || v.group === "exit" ? 0 : 1; else v.alpha = 1;
+    if (group === "exit" && v.group !== "exit" && !snap) v.fade = 1.2;
+    v.group = group; return;
+  }
+  if (group !== v.group) {
+    const here = [v.x, v.y];
+    if (group === "exit") {
+      const z = +v.group.slice(1) + 1, side = l.x[z] < l.doorX ? 1 : -1, gx = l.x[z] + side * l.w[z] / 2;
+      v.route = [here, [gx, v.y], [gx, l.lane], [l.doorX, l.lane], [x, y]]; v.dur = 2.2;
+    } else { v.route = [here, [v.x + (x - v.x) * 0.12, l.pathY], [x - (x - v.x) * 0.12, l.pathY], [x, y]]; v.dur = 1.15; }
+    v.dur *= Math.max(0.35, Math.min(1.3, settings.secondsPerDay / 1.5));
+    v.t = 0; v.group = group; v.goal = [x, y];
+  } else if (x !== v.goal[0] || y !== v.goal[1]) {
+    v.goal = [x, y];
+    if (v.route) v.route[v.route.length - 1] = v.goal;
+    else { v.route = [[v.x, v.y], v.goal]; v.t = 0; v.dur = 0.5; }
+  }
+}
+const ease = t => t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) * (2 - 2 * t) / 2;
+function along(route, f) {
+  let total = 0; const seg = [];
+  for (let i = 1; i < route.length; i++) { const d = Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); seg.push(d); total += d; }
+  let d = f * total;
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1, a = route[i], b = route[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+    d -= seg[i];
+  }
+}
+function moveViews(dt) {
+  for (const v of views) {
+    if (v.fade > 0) { v.fade -= dt; v.alpha = v.fade > 0 ? 1 : 0; }
+    v.pop = Math.max(0, v.pop - dt / 0.45);
+    if (v.route) {
+      v.t += dt / v.dur;
+      const f = Math.min(1, v.t), p = along(v.route, ease(f)), k = 1 - Math.exp(-dt * 16);
+      v.x += (p[0] - v.x) * k; v.y += (p[1] - v.y) * k;
+      if (v.group === "exit") v.alpha = f > 0.8 ? Math.max(0, 1 - (f - 0.8) / 0.2) : 1;
+      if (v.t >= 1.25) { v.route = null; v.x = v.goal[0]; v.y = v.goal[1]; }
+    }
+    v.r += (v.tr - v.r) * (1 - Math.exp(-dt * 8));
+  }
+}
+
+/* ---------- drawing ---------- */
+const sprites = new Map();
+function emoji(ch, x, y, size) {
+  const px = Math.max(4, Math.round(size * scale * dpr)), key = ch + px;
+  let c = sprites.get(key);
+  if (!c) {
+    c = document.createElement("canvas"); c.width = c.height = Math.ceil(px * 1.5);
+    const h = c.getContext("2d"); h.font = `${px}px ${EMOJI}`; h.textAlign = "center"; h.textBaseline = "alphabetic";
+    const m = h.measureText(ch), mid = c.height / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    h.fillText(ch, c.width / 2, mid);
+    if (sprites.size > 400) sprites.clear();
+    sprites.set(key, c);
+  }
+  const s = c.width / (scale * dpr); g.drawImage(c, x - s / 2, y - s / 2, s, s);
+}
+function box(x, y, w, h, r, fill, stroke, lw) {
+  g.beginPath(); g.roundRect(x, y, w, h, r);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); }
+}
+function text(t, x, y, size, color, weight, align) {
+  g.font = `${weight || 600} ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align || "center"; g.textBaseline = "alphabetic"; g.fillText(t, x, y);
+}
+/* Small original building drawings, each in a 120 by 90 box. */
+const poly = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); };
+const ICONS = [
+  () => { // Admissions: a welcome office with an awning and an open door
+    box(16, 26, 88, 62, 4, C.green); box(10, 16, 100, 16, 4, "#2f6238");
+    for (let i = 0; i < 5; i++) box(12 + i * 20, 30, 16, 12, [0, 0, 7, 7], i % 2 ? C.cream : C.gold);
+    box(48, 50, 24, 38, [4, 4, 0, 0], C.cream); g.beginPath(); g.arc(66, 70, 2.4, 0, 7); g.fillStyle = C.green; g.fill();
+    box(24, 52, 16, 16, 2, "#c9d8c4"); box(80, 52, 16, 16, 2, "#c9d8c4");
+  },
+  () => { // Registrar: a records office, a wall of file drawers
+    box(20, 10, 80, 78, 5, C.navy);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { box(27 + c * 35, 18 + r * 23, 31, 18, 2, "#e9e4d2"); box(37 + c * 35, 25 + r * 23, 11, 4, 2, C.gold); }
+    box(12, 86, 96, 4, 2, C.navy);
+  },
+  () => { // Advising: a desk, two chairs, a plan on the wall
+    box(38, 8, 44, 32, 3, "#fff", C.green, 3); [[45, 16, 30], [45, 23, 22], [45, 30, 26]].forEach(b => box(b[0], b[1], b[2], 3, 1, C.green));
+    box(26, 56, 68, 8, 3, "#8a6a2a"); box(32, 64, 6, 24, 1, "#8a6a2a"); box(82, 64, 6, 24, 1, "#8a6a2a");
+    box(6, 46, 6, 42, 3, C.navy); box(6, 66, 18, 6, 3, C.navy); box(20, 66, 5, 22, 2, C.navy);
+    box(108, 46, 6, 42, 3, C.navy); box(96, 66, 18, 6, 3, C.navy); box(95, 66, 5, 22, 2, C.navy);
+  },
+  () => { // Financial Aid: a gabled office with a coin
+    poly([[60, 4], [110, 36], [10, 36]], C.green); box(18, 36, 84, 46, 0, "#e9e4d2"); box(10, 82, 100, 7, 2, C.green);
+    box(24, 40, 9, 42, 1, C.green); box(87, 40, 9, 42, 1, C.green);
+    g.beginPath(); g.arc(60, 60, 17, 0, 7); g.fillStyle = C.gold; g.fill(); g.lineWidth = 2.5; g.strokeStyle = "#8a6a2a"; g.stroke(); text("$", 60, 68, 23, C.navy, 800);
+  },
+  () => { // Registered: an open gate with a check mark
+    box(14, 26, 12, 62, 2, C.green); box(94, 26, 12, 62, 2, C.green);
+    g.beginPath(); g.arc(60, 46, 40, Math.PI, 0); g.lineWidth = 10; g.strokeStyle = C.green; g.stroke();
+    g.beginPath(); g.arc(60, 54, 22, 0, 7); g.fillStyle = "#22692d"; g.fill();
+    g.beginPath(); g.moveTo(49, 55); g.lineTo(57, 63); g.lineTo(72, 46); g.lineWidth = 6; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#fff"; g.stroke();
+  }
+];
+
+function drawScene() {
+  const l = L(), k = l.iconS, big = !ui.compact;
+  g.setTransform(cv.width / l.W, 0, 0, cv.height / l.H, 0, 0);
+  g.fillStyle = C.cream; g.fillRect(0, 0, l.W, l.H);
+  g.lineCap = "round";
+
+  /* columns under each office, so a long line reads as one line */
+  for (let z = 1; z < 6; z++) box(l.x[z] - l.w[z] / 2, l.pathY, l.w[z], l.bottom - l.pathY + 6 * k, 14 * k, z === 5 ? "#e6eddc" : "#efeadb");
+  /* path */
+  g.beginPath(); g.moveTo(l.x[0] - l.w[0] / 2 + 8 * k, l.pathY); g.lineTo(l.x[5], l.pathY); g.lineWidth = 26 * k; g.strokeStyle = "#d3cbb0"; g.stroke();
+  g.setLineDash([2 * k, 22 * k]); g.lineWidth = 5 * k; g.strokeStyle = "#fff"; g.stroke(); g.setLineDash([]);
+
+  /* start */
+  if (big) { text("Want to", l.x[0], 322, 22, C.navy); text("come back", l.x[0], 348, 22, C.navy); pill(sim.waitingToStart.length + "", l.x[0], l.pathY, C.navy, "#fff"); }
+  else text("Start", l.x[0], l.nameY, 10, C.navy);
+
+  /* offices */
+  for (let i = 0; i < 5; i++) {
+    const x = l.x[i + 1], n = i < 4 ? sim.lines[i].length : sim.registered.length;
+    g.save(); g.translate(x - 60 * k, l.icon); g.scale(k, k); ICONS[i](); g.restore();
+    text(OFFICES[i], x, l.nameY, l.name, i === 4 ? "#22692d" : C.navy, 700);
+    if (big) {
+      if (i < 4 && sim.owners) { g.font = `600 17px ${FONT}`; const t = "Owner: " + sim.campus.owners[i], w = g.measureText(t).width; box(x - w / 2 - 12, l.noteY - 19, w + 24, 26, 13, C.green); text(t, x, l.noteY, 17, "#fff"); }
+      else text(OFFICE_NOTES[i], x, l.noteY, 17, C.soft, 500);
+      pill(i < 4 ? n + " waiting" : n + " registered", x, l.pathY, i < 4 ? C.navy : "#22692d", "#fff");
+    } else pill(n + "", x, l.pathY, i < 4 ? C.navy : "#22692d", "#fff");
+  }
+
+  /* exit */
+  const dw = 62 * k * (big ? 1 : 1.15), dh = 70 * k * (big ? 1 : 1.05), dx = l.doorX - dw / 2, dy = l.doorY - dh / 2 - 3 * k;
+  box(dx - 5 * k, dy - 5 * k, dw + 10 * k, dh + 5 * k, [8 * k, 8 * k, 0, 0], C.red); box(dx, dy, dw, dh, [5 * k, 5 * k, 0, 0], "#4a3b38");
+  g.beginPath(); g.moveTo(dx - 60 * k, dy + dh); g.lineTo(dx + dw + 60 * k, dy + dh); g.lineWidth = 4 * k; g.strokeStyle = C.red; g.stroke();
+  const fs = big ? 27 : 11;
+  text("Stopped responding", dx - (big ? 24 : 9), l.doorY + fs * 0.4, fs, C.red, 700, "right");
+  text(sim.left.length + "", dx + dw + (big ? 62 : 25), l.doorY + fs * 0.45, fs * 1.15, C.red, 800, "left"); emoji("👋", dx + dw + (big ? 40 : 16), l.doorY + (big ? 0 : 0), fs * 1.05);
+
+  /* "sent back" arrows */
+  if (!sim.owners) for (const f of [REGISTRAR, ADVISING]) if (sim.sentBack[f]) {
+    const a = l.x[f + 1] - 62 * k, b = l.x[f] + 66 * k, y = l.icon + 44 * k, up = 62 * k, hot = arrows[f];
+    g.globalAlpha = 0.5 + 0.5 * hot; g.strokeStyle = g.fillStyle = C.red; g.lineWidth = (3.5 + 3 * hot) * k * (big ? 1 : 1.4);
+    g.beginPath(); g.moveTo(a, y); g.bezierCurveTo(a - (a - b) * 0.2, y - up, b + (a - b) * 0.2, y - up, b, y); g.stroke();
+    const s = 13 * k * (big ? 1 : 1.3); g.beginPath(); g.moveTo(b - s * 0.5, y + s * 0.9); g.lineTo(b - s * 0.55, y - s * 0.95); g.lineTo(b + s * 1.15, y - s * 0.35); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+    if (big) { text("Sent back", (a + b) / 2, y - 8, 19, C.red, 700); text("↩ " + sim.sentBack[f], (a + b) / 2, y + 17, 21, C.red, 800); }
+  }
+
+  /* students, Jordan last so Jordan is always on top */
+  const order = views.slice(1).concat(views[0]);
+  if (showTags()) for (const v of order) drawTag(v);
+  for (const v of order) drawStudent(v, big);
+  if (big) { drawMail(order); const taken = []; for (const b of bubbles.slice().sort((p, r) => !!r.vip - !!p.vip)) drawBubble(b, taken); }
+}
+function pill(t, x, y, bg, fg) {
+  const b = !ui.compact, s = b ? 21 : 9.5; g.font = `700 ${s}px ${FONT}`;
+  const w = Math.max(b ? 44 : 18, g.measureText(t).width + s * 1.1), h = s * 1.55;
+  box(x - w / 2, y - h / 2, w, h, h / 2, bg, C.cream, b ? 3 : 1.2); text(t, x, y + s * 0.36, s, fg, 700);
+}
+function drawTag(v) {
+  const s = v.s;
+  if (s.phase !== "line" && s.phase !== "review") return;
+  if (v.route && v.t < 0.9 && v.route.length > 2) return;
+  const t = sim.campus.owners[s.station];
+  if (!tagsFit[s.station]) return;
+  g.font = `600 16px ${FONT}`; const w = g.measureText(t).width;
+  box(v.x, v.y - 13, v.r + w + 10, 26, 13, "#fff", C.green, 1.8); text(t, v.x + v.r + 4, v.y + 6, 16, C.green, 600, "left");
+}
+function drawStudent(v, big) {
+  if (v.alpha <= 0) return;
+  const s = v.s, j = s.jordan, bounce = calm.matches ? 0 : Math.sin(Math.PI * v.pop) * 0.2, r = v.r * (j ? 1.12 : 1) * (1 + bounce);
+  g.globalAlpha = v.alpha;
+  g.beginPath(); g.arc(v.x, v.y, r, 0, 7); g.fillStyle = s.phase === "registered" ? "#bfd9b6" : v.tint; g.fill();
+  g.lineWidth = j ? Math.max(2, r * 0.22) : Math.max(0.8, r * 0.07); g.strokeStyle = j ? C.gold : s.phase === "registered" ? "#22692d" : "rgba(16,26,51,.4)"; g.stroke();
+  emoji(s.phase === "registered" ? "😊" : FACES[s.mood], v.x, v.y, r * 1.42);
+  if (j) {
+    const f = big ? 17 : 9; g.font = `700 ${f}px ${FONT}`; const w = g.measureText("Jordan").width + f * 0.8, y = v.y - r - f * 0.62, x = Math.max(v.x, w / 2 + 3);
+    box(x - w / 2, y - f * 0.62, w, f * 1.24, f * 0.4, C.gold); text("Jordan", x, y + f * 0.36, f, C.navy, 700);
+  }
+  g.globalAlpha = 1;
+}
+function drawMail(order) {
+  if (!mail || sim.day > mail.from + 1.3) return;
+  const inn = calm.matches ? 1 : Math.min(1, mail.age / 0.35), drop = (1 - inn) * -26, last = Math.max(...order.filter(v => v.s.station === REGISTRAR && v.s.phase !== "left").map(v => v.goal[1] + v.r), 0);
+  const here = order.filter(v => mail.ids.has(v.s.id) && v.s.phase !== "left" && v.alpha > 0);
+  g.globalAlpha = inn;
+  for (const v of here) emoji("📧", v.x + v.r * 0.8, v.y - v.r * 0.82 + drop, Math.max(14, v.r * 0.8));
+  if (here.length) {                       // the message itself, under the line, so no face is hidden
+    const x = L().x[2], y = last + 48 + drop;
+    poly([[x - 14, y - 26], [x + 14, y - 26], [x, y - 44]], C.navy);
+    box(x - 158, y - 29, 316, 58, 14, C.gold, C.navy, 3); emoji("📧", x - 118, y, 36); text("Register now!", x + 24, y + 11, 32, C.navy, 800);
+  }
+  g.globalAlpha = 1;
+}
+function drawBubble(b, taken) {
+  const v = views[b.s.id]; if (v.alpha <= 0) return;
+  const size = 19, max = 335; g.font = `600 ${size}px ${FONT}`;
+  if (!b.lines) {
+    b.lines = [""];
+    for (const w of b.text.replace(/Day (\d)/, "Day\u00a0$1").split(" ")) {
+      const at = b.lines.length - 1, t = (b.lines[at] + " " + w).trim();
+      if (g.measureText(t).width > max && b.lines[at]) b.lines.push(w); else b.lines[at] = t;
+    }
+    b.w = Math.max(...b.lines.map(t => g.measureText(t).width)) + 28; b.h = b.lines.length * 25 + 16;
+  }
+  /* one-row lines speak downward, into free space; longer lines speak upward */
+  const row = sim.lines[b.s.station], down = b.s.phase !== "left" && v.y < L().top + 70 && (!row || row.every(o => views[o.id].goal[1] <= L().top + 40));
+  const x = Math.max(12, Math.min(1482 - b.w, v.x - b.w / 2)), y = down ? v.y + v.r + 13 : v.y - v.r - (b.s.jordan ? 32 : 12) - b.h;
+  if (taken.some(t => x < t[0] + t[2] + 6 && t[0] < x + b.w + 6 && y < t[1] + t[3] + 6 && t[1] < y + b.h + 6)) return;
+  taken.push([x, y, b.w, b.h]);
+  g.globalAlpha = calm.matches ? 1 : Math.min(1, (b.seen || 0) / 0.18, Math.max(0, (b.ttl - b.age) / 0.25));
+  const edge = b.s.jordan ? C.gold : C.navy, tx = Math.max(x + 20, Math.min(x + b.w - 20, v.x)), base = down ? y + 2 : y + b.h - 2;
+  poly([[tx - 8, base], [tx + 8, base], [v.x, base + (down ? -12 : 12)]], edge);
+  box(x, y, b.w, b.h, 12, "#fff", edge, b.s.jordan ? 3.5 : 2);
+  b.lines.forEach((t, i) => text(t, x + 14, y + 27 + i * 25, size, C.navy, 600, "left"));
+  g.globalAlpha = 1;
+}
+
+/* ---------- text around the scene ---------- */
+$("sWait").innerHTML = OFFICES.slice(0, 4).map((n, i) => `<div><div class="row"><span>${n}</span><b id="w${i}"></b></div><div class="bar"><i id="wb${i}"></i></div></div>`).join("");
+const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+function refresh() {
+  const r = sim.result(), d = Math.floor(sim.day);
+  put("day", "Day " + d); $("track").firstElementChild.style.width = Math.min(100, sim.day / settings.closeDay * 100) + "%";
+  put("sDay", `${d} of ${settings.closeDay}`);
+  for (let i = 0; i < 4; i++) { put("w" + i, sim.lines[i].length + ""); $("wb" + i).style.width = sim.lines[i].length / settings.students * 100 + "%"; }
+  put("sReg", r.registered + ""); put("sStop", r.stopped + ""); put("sLost", money(r.lost));
+  put("sLostHow", `${r.stopped} × $${settings.netContribution.toLocaleString("en-US")} each`);
+  $("lostMini").lastElementChild.textContent = money(r.lost);
+  put("sHours", r.staffHours.toLocaleString("en-US", { maximumFractionDigits: 0 }));
+  put("sHoursHow", `${sim.handled} requests × ${settings.minutesPerRequest} min`);
+  put("pCampus", "Campus: " + sim.campus.name); put("pProcess", sim.owners ? "✓ With owners and status updates" : "Current process");
+  $("pProcess").classList.toggle("owners", sim.owners);
+  $("pSeed").hidden = $("bScripted").hidden = ui.seed === undefined; if (ui.seed !== undefined) put("pSeed", "Shuffled #" + ui.seed);
+  $("controls").hidden = !ui.controls;
+  const lab = playing ? "Pause" : "Play"; if ($("bPlay").dataset.l !== lab) { $("bPlay").dataset.l = lab; $("bPlay").innerHTML = lab + "<kbd>Space</kbd>"; }
+  for (const n of [1, 2, 3]) $("b" + n).classList.toggle("on", ui.campus === n);
+  const p = sim.owners ? "With owners" : "Current process"; if ($("bProc").dataset.l !== p) { $("bProc").dataset.l = p; $("bProc").innerHTML = p + "<kbd>F</kbd>"; $("bProc").classList.toggle("on", sim.owners); }
+  put("speedLab", settings.secondsPerDay.toFixed(1) + " s / day");
+}
+
+/* ---------- main loop ---------- */
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  if (playing && hold > 0) hold -= dt;
+  else if (playing) {
+    acc += dt / settings.secondsPerDay * STEPS;
+    while (acc >= 1) { acc--; if (step()) { acc = 0; break; } }
+    refresh();
+  }
+  if (sim.events.length) { const e = sim.events; sim.events = []; if (!sim.ended) e.forEach(x => react(x)); }
+  if (captionHide > 0 && (captionHide -= dt) <= 0) hideCaption();
+  if (afterEnd && (afterEnd.wait -= dt) <= 0) { const go = afterEnd.go; afterEnd = null; go(); }
+  if (mail) mail.age += dt;
+  for (const b of bubbles) { b.seen = (b.seen || 0) + dt; if (playing && hold <= 0) b.age += dt; }
+  bubbles = bubbles.filter(b => b.age < b.ttl && (b.at === undefined || b.at === b.s.station));   // no stale messages
+  arrows = arrows.map(a => Math.max(0, a - (playing ? dt / 1.8 : 0)));
+  layoutTargets(); moveViews(dt); drawScene();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+function toggleCompact() { ui.compact = !ui.compact; resize(); }
+function toggleSettings(open) {
+  const p = $("settings"); if (ui.compact) return;
+  if (open === undefined) open = p.hidden;
+  if (!open && p.contains(document.activeElement)) document.activeElement.blur();
+  p.hidden = !open; if (open) { pause(); fillSettings(); $("iStudents").focus(); }
+}
+function setSpeed(s) { settings.secondsPerDay = Math.max(0.3, Math.min(6, Math.round(s * 10) / 10)); refresh(); }
+const FIELDS = { iStudents: ["students", 1], iNet: ["netContribution", 1], iMin: ["minutesPerRequest", 1], iClose: ["closeDay", 1], iSpeed: ["secondsPerDay", 0.1] };
+function fillSettings() { for (const id in FIELDS) $(id).value = settings[FIELDS[id][0]]; }
+for (const id in FIELDS) $(id).addEventListener("change", e => {
+  const [key, unit] = FIELDS[id], el = e.target, n = parseFloat(el.value);
+  const val = isFinite(n) ? Math.max(+el.min, Math.min(+el.max, unit === 1 ? Math.round(n) : Math.round(n * 10) / 10)) : settings[key];
+  el.value = val; if (val === settings[key]) return;
+  settings[key] = val; load();
+});
+function shuffle() { ui.seed = 1000 + Math.floor(Math.random() * 9000); load(); }
+const act = {
+  bPlay: () => playing ? pause() : play(), bNext: nextBeat, bReset: reset, b1: () => setCampus(1), b2: () => setCampus(2), b3: () => setCampus(3),
+  bProc: () => setProcess(sim.owners ? "current" : "owners"), bSlow: () => setSpeed(settings.secondsPerDay + 0.3), bFast: () => setSpeed(settings.secondsPerDay - 0.3),
+  bShuffle: shuffle, bScripted: () => { ui.seed = undefined; load(); }, bCompact: toggleCompact, bHide: () => { ui.controls = !ui.controls; refresh(); },
+  bSet: () => toggleSettings(), setClose: () => toggleSettings(false), setDefaults: () => { Object.assign(settings, DEFAULTS); fillSettings(); load(); },
+  replay: () => setProcess("owners", true), cardAgain: reset
+};
+for (const id in act) $(id).addEventListener("click", e => { act[id](); if (id !== "bSet") e.currentTarget.blur(); });
+
+const KEYS = { " ": "bPlay", arrowright: "bNext", r: "bReset", 1: "b1", 2: "b2", 3: "b3", f: "bProc", c: "bCompact", h: "bHide", s: "bSet" };
+addEventListener("keydown", e => {
+  if (RECORD || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), typing = e.target.tagName === "INPUT";
+  if (k === "escape") { if (!$("settings").hidden) toggleSettings(false); return; }
+  if (typing && k !== "s") return;
+  if (!KEYS[k]) return;
+  e.preventDefault(); if (!e.repeat) act[KEYS[k]]();
+});
+/* Space also "clicks" a focused button on key-up; Space is play/pause here, so stop that. */
+addEventListener("keyup", e => { if (e.key === " " && e.target.tagName === "BUTTON") e.preventDefault(); });
+
+/* A parent slide deck can control the page:
+     frame.contentWindow.postMessage("play", "*")
+     frame.contentWindow.postMessage({ command: "setCampus", value: 2 }, "*")
+   Commands: play, pause, reset, nextBeat, setCampus (1, 2, 3), setProcess ("current", "owners"). */
+addEventListener("message", e => {
+  if (RECORD || (e.source !== window.parent && e.source !== window.opener)) return;
+  const m = typeof e.data === "string" ? { command: e.data } : e.data; if (!m || typeof m !== "object") return;
+  switch (m.command || m.type) {
+    case "play": play(); break;
+    case "pause": pause(); break;
+    case "reset": reset(); break;
+    case "nextBeat": nextBeat(); break;
+    case "setCampus": if ([1, 2, 3].includes(+m.value)) setCampus(+m.value); break;
+    case "setProcess": if (m.value === "current" || m.value === "owners") setProcess(m.value); break;
+  }
+});
+
+document.body.classList.toggle("record", RECORD);
+addEventListener("resize", resize);
+load(RECORD || q.get("autoplay") === "1");
+resize();
+requestAnimationFrame(frame);
+runTests();
+</script>
+</body>
+</html>
