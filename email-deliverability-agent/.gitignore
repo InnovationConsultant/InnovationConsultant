@@ -1,0 +1,5 @@
+# Client data, backups and keys must never reach git.
+data/
+.env
+.venv/
+__pycache__/
