@@ -242,3 +242,10 @@
 }
 #ric-app .ric-sc th:first-child { white-space: normal; min-width: 70px; }
 @media (max-width: 420px) { #ric-app .ric-sc thead th { font-size: 9.5px; } }
+/* Defend headings against theme rules that use !important (common in Elementor kits). */
+#ric-app .ric-h1 { font-size: 30px !important; line-height: 1.15 !important; text-transform: none !important; color: var(--ric-deep) !important; margin: 0 0 12px !important; letter-spacing: -0.01em !important; font-family: var(--ric-head) !important; }
+#ric-app .ric-h2 { font-size: 22px !important; line-height: 1.25 !important; text-transform: none !important; color: var(--ric-deep) !important; margin: 0 0 12px !important; letter-spacing: 0 !important; font-family: var(--ric-head) !important; }
+#ric-app .ric-h3, #ric-app .ric-card__name { font-size: 17px !important; line-height: 1.3 !important; text-transform: none !important; color: var(--ric-deep) !important; margin: 0 0 8px !important; letter-spacing: 0 !important; font-family: var(--ric-head) !important; }
+#ric-app .ric-card__name { font-size: 18px !important; margin: 0 !important; }
+#ric-app .ric-h1, #ric-app .ric-h2, #ric-app .ric-h3, #ric-app .ric-card__name { overflow-wrap: anywhere; }
+@media (min-width: 768px) { #ric-app .ric-h1 { font-size: 40px !important; } #ric-app .ric-h2 { font-size: 26px !important; } }

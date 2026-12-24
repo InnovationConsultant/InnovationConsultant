@@ -1,0 +1,18 @@
+<!-- Option B: iframe embed. Host the built files (npm run build → dist/) at a URL you control,
+     e.g. https://resinnovation.org/tools/ric/, then paste this into an Elementor HTML widget.
+     The calculator posts its height; this script resizes the frame so there is no inner scrollbar. -->
+<iframe id="ric-frame" src="https://resinnovation.org/tools/ric/index.html" title="Revenue Infrastructure Calculator"
+  style="width:100%;border:0;min-height:900px;display:block" loading="lazy"></iframe>
+<script>
+(function () {
+  var frame = document.getElementById('ric-frame');
+  var origin = new URL(frame.src).origin;
+  // Pass UTM parameters from the host page into the calculator.
+  var qs = window.location.search;
+  if (qs) frame.src = frame.src.split('?')[0] + qs;
+  window.addEventListener('message', function (e) {
+    if (e.origin !== origin || !e.data || e.data.type !== 'ric:resize') return;
+    frame.style.height = Math.max(600, Math.ceil(e.data.height)) + 'px';
+  });
+})();
+</script>
