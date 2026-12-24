@@ -1,0 +1,773 @@
+{
+ "library_version": "1.0.0",
+ "_note": "plain_name, description and stage_actions are DRAFT copy for RI review (not supplied in the spec).",
+ "stages": [
+  {
+   "key": "front_door",
+   "label": "Front door"
+  },
+  {
+   "key": "conversion",
+   "label": "Conversion"
+  },
+  {
+   "key": "customer_development",
+   "label": "Customer development"
+  },
+  {
+   "key": "retention",
+   "label": "Retention"
+  },
+  {
+   "key": "reactivation",
+   "label": "Reactivation"
+  },
+  {
+   "key": "enablement",
+   "label": "Enablement"
+  }
+ ],
+ "workflows": [
+  {
+   "id": "FD1",
+   "name": "Lead capture",
+   "plain_name": "Email sign-up capture",
+   "description": "A sign-up form or offer that turns visitors into email subscribers.",
+   "stage": "front_door",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "has_web_presence",
+   "depends_on": [],
+   "effort": "low",
+   "packages": [
+    "P2",
+    "P6"
+   ],
+   "measure": "Sign-ups per visitor",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "FD2",
+   "name": "Identification before checkout/registration",
+   "plain_name": "Email captured early at checkout",
+   "description": "Checkout or registration asks for the email address first, so follow-up is possible.",
+   "stage": "front_door",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "online_checkout",
+   "depends_on": [],
+   "effort": "low",
+   "packages": [
+    "P1",
+    "P6",
+    "P9"
+   ],
+   "measure": "Share of checkouts with contact info",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "FD3",
+   "name": "Welcome sequence",
+   "plain_name": "Welcome emails",
+   "description": "An automatic series of emails for new subscribers.",
+   "stage": "front_door",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "FD1"
+   ],
+   "effort": "low",
+   "packages": [
+    "P2"
+   ],
+   "measure": "First purchase within 30 days of sign-up",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "FD4",
+   "name": "Lead nurture",
+   "plain_name": "Ongoing emails for subscribers who haven't bought",
+   "description": "Regular, useful emails that move subscribers toward a first purchase.",
+   "stage": "front_door",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "FD1"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P2",
+    "P6"
+   ],
+   "measure": "Subscriber-to-customer rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "C1",
+   "name": "Abandoned checkout recovery",
+   "plain_name": "Abandoned checkout emails",
+   "description": "Emails to people who started checkout but didn't finish.",
+   "stage": "conversion",
+   "models": [
+    "ecommerce"
+   ],
+   "applies_when": "online_checkout",
+   "depends_on": [
+    "FD2",
+    "E1"
+   ],
+   "effort": "low",
+   "packages": [
+    "P1"
+   ],
+   "measure": "Placed-order rate per recipient (attributed)",
+   "evaluable": true,
+   "comparison_assumption": "A1",
+   "status": "active"
+  },
+  {
+   "id": "C2",
+   "name": "Abandoned registration recovery",
+   "plain_name": "Incomplete registration follow-up",
+   "description": "Messages to people who started registering but didn't finish.",
+   "stage": "conversion",
+   "models": [
+    "events"
+   ],
+   "applies_when": "online_checkout",
+   "depends_on": [
+    "FD2",
+    "E1"
+   ],
+   "effort": "low",
+   "packages": [
+    "P9"
+   ],
+   "measure": "Recoveries per incomplete registration",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "C3",
+   "name": "Inquiry or browse follow-up",
+   "plain_name": "Follow-up after an inquiry or product browse",
+   "description": "Messages after someone asks a question or looks at products or events.",
+   "stage": "conversion",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E4"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P5"
+   ],
+   "measure": "Inquiry-to-sale rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "C4",
+   "name": "Purchase reminders",
+   "plain_name": "Deadline or restock reminders",
+   "description": "Reminders before a deadline, price change or when an item is back in stock.",
+   "stage": "conversion",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "has_deadlines_or_restock",
+   "depends_on": [
+    "E1"
+   ],
+   "effort": "low",
+   "packages": [
+    "P5",
+    "P6"
+   ],
+   "measure": "Sales inside reminder window",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "C5",
+   "name": "Conversion campaigns",
+   "plain_name": "Sales campaigns to your list",
+   "description": "Planned promotional emails to your subscribers.",
+   "stage": "conversion",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "FD1"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P2",
+    "P6"
+   ],
+   "measure": "Revenue per send",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "CD1",
+   "name": "Onboarding and confirmation",
+   "plain_name": "Order or registration confirmation",
+   "description": "Confirmation and what-happens-next messages after a purchase or registration.",
+   "stage": "customer_development",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E1"
+   ],
+   "effort": "low",
+   "packages": [],
+   "measure": "Support contacts per order",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "CD2",
+   "name": "Post-purchase sequence",
+   "plain_name": "After-purchase emails",
+   "description": "A short series after the first order: tips, reviews, what to buy next.",
+   "stage": "customer_development",
+   "models": [
+    "ecommerce"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E1"
+   ],
+   "effort": "low",
+   "packages": [
+    "P3"
+   ],
+   "measure": "Second-purchase rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "CD3",
+   "name": "Post-event follow-up",
+   "plain_name": "After-event follow-up",
+   "description": "Thank-you, recap and next-event messages after someone attends.",
+   "stage": "customer_development",
+   "models": [
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E1",
+    "E2"
+   ],
+   "effort": "low",
+   "packages": [
+    "P7"
+   ],
+   "measure": "Next-event registration rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "CD4",
+   "name": "Cross-sell and upsell",
+   "plain_name": "Related product or add-on offers",
+   "description": "Offers for related products, upgrades or add-ons.",
+   "stage": "customer_development",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "multi_product",
+   "depends_on": [
+    "E2"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P3",
+    "P7"
+   ],
+   "measure": "Attach rate, AOV",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "CD5",
+   "name": "Customer education",
+   "plain_name": "How-to and education content",
+   "description": "Content that helps customers get value and come back.",
+   "stage": "customer_development",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [],
+   "effort": "medium",
+   "packages": [
+    "P3",
+    "P7"
+   ],
+   "measure": "Content engagement, return rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "R1",
+   "name": "Repeat purchase campaigns",
+   "plain_name": "Repeat-purchase campaigns",
+   "description": "Campaigns aimed at customers who have bought once.",
+   "stage": "retention",
+   "models": [
+    "ecommerce"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E2",
+    "E3"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P3"
+   ],
+   "measure": "Repeat purchase rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "R2",
+   "name": "Replenishment reminders",
+   "plain_name": "Time-to-reorder reminders",
+   "description": "Reminders timed to when a customer is likely to run out.",
+   "stage": "retention",
+   "models": [
+    "ecommerce"
+   ],
+   "applies_when": "consumable",
+   "depends_on": [
+    "E2"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P3"
+   ],
+   "measure": "Reorders within cycle",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "R3",
+   "name": "Repeat attendance",
+   "plain_name": "Invitations for past attendees",
+   "description": "Messages that invite past attendees to the next event.",
+   "stage": "retention",
+   "models": [
+    "events"
+   ],
+   "applies_when": "multiple_events",
+   "depends_on": [
+    "E2",
+    "E3"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P7"
+   ],
+   "measure": "Repeat attendance rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "R4",
+   "name": "Loyalty or VIP program",
+   "plain_name": "Loyalty or VIP program",
+   "description": "Rewards or perks for your best customers.",
+   "stage": "retention",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always_optional",
+   "depends_on": [
+    "E2",
+    "E3"
+   ],
+   "effort": "high",
+   "packages": [
+    "P10"
+   ],
+   "measure": "Member repeat rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "R5",
+   "name": "Recurring revenue offer",
+   "plain_name": "Membership, subscription or season pass",
+   "description": "A recurring offer such as a membership, subscription or season pass.",
+   "stage": "retention",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always_optional",
+   "depends_on": [
+    "E1",
+    "E2"
+   ],
+   "effort": "high",
+   "packages": [
+    "P10"
+   ],
+   "measure": "Recurring revenue, retention",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "RA1",
+   "name": "Lapsed customer win-back",
+   "plain_name": "Win-back emails for lapsed customers",
+   "description": "Messages to customers who haven't bought in a long time.",
+   "stage": "reactivation",
+   "models": [
+    "ecommerce"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E2",
+    "E3"
+   ],
+   "effort": "low",
+   "packages": [
+    "P4"
+   ],
+   "measure": "Reactivation rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "RA2",
+   "name": "Inactive subscriber re-engagement",
+   "plain_name": "Re-engagement for inactive subscribers",
+   "description": "Messages to subscribers who have stopped opening or clicking.",
+   "stage": "reactivation",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E3"
+   ],
+   "effort": "low",
+   "packages": [
+    "P4",
+    "P8"
+   ],
+   "measure": "Share re-engaged",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "RA3",
+   "name": "Previous attendee re-engagement",
+   "plain_name": "Win-back for past attendees",
+   "description": "Messages to people who attended before but not in the last year.",
+   "stage": "reactivation",
+   "models": [
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E2",
+    "E3"
+   ],
+   "effort": "low",
+   "packages": [
+    "P8"
+   ],
+   "measure": "Return rate",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "E1",
+   "name": "Platform integration",
+   "plain_name": "Store or ticketing connected to email",
+   "description": "Orders or registrations flow into your email platform automatically.",
+   "stage": "enablement",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [],
+   "effort": "variable",
+   "packages": [
+    "all"
+   ],
+   "measure": "Sync errors, delay",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "E2",
+   "name": "Customer history on contact",
+   "plain_name": "Purchase or attendance history on each contact",
+   "description": "Each contact record shows what they bought or attended.",
+   "stage": "enablement",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E1"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P3",
+    "P4",
+    "P7",
+    "P8"
+   ],
+   "measure": "Share of contacts with history",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "E3",
+   "name": "Behavioral segmentation",
+   "plain_name": "Segments by recency, frequency or spend",
+   "description": "Live segments based on what customers do.",
+   "stage": "enablement",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E2"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P3",
+    "P4",
+    "P7",
+    "P8"
+   ],
+   "measure": "Live segments in use",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "E4",
+   "name": "Behavioral triggers",
+   "plain_name": "Messages triggered by customer actions",
+   "description": "Customer actions automatically start the right message.",
+   "stage": "enablement",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E1"
+   ],
+   "effort": "medium",
+   "packages": [
+    "P1",
+    "P5",
+    "P9"
+   ],
+   "measure": "Share of key actions that trigger",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  },
+  {
+   "id": "E5",
+   "name": "Revenue attribution",
+   "plain_name": "Revenue reporting by workflow",
+   "description": "Reports that show revenue by workflow or campaign.",
+   "stage": "enablement",
+   "models": [
+    "ecommerce",
+    "events"
+   ],
+   "applies_when": "always",
+   "depends_on": [
+    "E1"
+   ],
+   "effort": "medium",
+   "packages": [
+    "measurement"
+   ],
+   "measure": "Workflows with revenue reporting",
+   "evaluable": false,
+   "comparison_assumption": null,
+   "status": "active"
+  }
+ ],
+ "stage_actions": {
+  "front_door": {
+   "Missing": "Set up {plain_name}.",
+   "Unknown": "Check whether {plain_name} is running, and what it produces.",
+   "Manual": "Automate {plain_name} so it runs without someone remembering to do it.",
+   "Underperforming": "Rebuild {plain_name}: review timing, content and targeting.",
+   "Automated, unmeasured": "Start tracking results for {plain_name}.",
+   "Measured": "Keep {plain_name} running and review its results quarterly.",
+   "Effective": "Keep {plain_name}; test small improvements."
+  },
+  "conversion": {
+   "Missing": "Set up {plain_name}.",
+   "Unknown": "Check whether {plain_name} is running, and what it produces.",
+   "Manual": "Automate {plain_name} so it runs without someone remembering to do it.",
+   "Underperforming": "Rebuild {plain_name}: review timing, content and targeting.",
+   "Automated, unmeasured": "Start tracking results for {plain_name}.",
+   "Measured": "Keep {plain_name} running and review its results quarterly.",
+   "Effective": "Keep {plain_name}; test small improvements."
+  },
+  "customer_development": {
+   "Missing": "Set up {plain_name}.",
+   "Unknown": "Check whether {plain_name} is running, and what it produces.",
+   "Manual": "Automate {plain_name} so it runs without someone remembering to do it.",
+   "Underperforming": "Rebuild {plain_name}: review timing, content and targeting.",
+   "Automated, unmeasured": "Start tracking results for {plain_name}.",
+   "Measured": "Keep {plain_name} running and review its results quarterly.",
+   "Effective": "Keep {plain_name}; test small improvements."
+  },
+  "retention": {
+   "Missing": "Set up {plain_name}.",
+   "Unknown": "Check whether {plain_name} is running, and what it produces.",
+   "Manual": "Automate {plain_name} so it runs without someone remembering to do it.",
+   "Underperforming": "Rebuild {plain_name}: review timing, content and targeting.",
+   "Automated, unmeasured": "Start tracking results for {plain_name}.",
+   "Measured": "Keep {plain_name} running and review its results quarterly.",
+   "Effective": "Keep {plain_name}; test small improvements."
+  },
+  "reactivation": {
+   "Missing": "Set up {plain_name}.",
+   "Unknown": "Check whether {plain_name} is running, and what it produces.",
+   "Manual": "Automate {plain_name} so it runs without someone remembering to do it.",
+   "Underperforming": "Rebuild {plain_name}: review timing, content and targeting.",
+   "Automated, unmeasured": "Start tracking results for {plain_name}.",
+   "Measured": "Keep {plain_name} running and review its results quarterly.",
+   "Effective": "Keep {plain_name}; test small improvements."
+  },
+  "enablement": {
+   "Missing": "Set up {plain_name}.",
+   "Unknown": "Check whether {plain_name} is running, and what it produces.",
+   "Manual": "Automate {plain_name} so it runs without someone remembering to do it.",
+   "Underperforming": "Rebuild {plain_name}: review timing, content and targeting.",
+   "Automated, unmeasured": "Start tracking results for {plain_name}.",
+   "Measured": "Keep {plain_name} running and review its results quarterly.",
+   "Effective": "Keep {plain_name}; test small improvements."
+  }
+ },
+ "applicability": {
+  "has_web_presence": {
+   "rule": "always_true"
+  },
+  "online_checkout": {
+   "rule": "answer_not_in",
+   "question": "A2",
+   "values": [
+    "offline_only"
+   ]
+  },
+  "has_deadlines_or_restock": {
+   "rule": "by_branch",
+   "events": {
+    "rule": "always_true"
+   },
+   "ecommerce": {
+    "rule": "answer_in",
+    "question": "EC10",
+    "values": [
+     "yes"
+    ]
+   }
+  },
+  "multi_product": {
+   "rule": "by_branch",
+   "ecommerce": {
+    "rule": "always_true"
+   },
+   "events": {
+    "rule": "answer_in",
+    "question": "EV12",
+    "values": [
+     "yes"
+    ]
+   }
+  },
+  "consumable": {
+   "rule": "answer_in",
+   "question": "EC10",
+   "values": [
+    "yes"
+   ]
+  },
+  "multiple_events": {
+   "rule": "number_gt",
+   "question": "EV1",
+   "value": 1
+  },
+  "always": {
+   "rule": "always_true"
+  },
+  "always_optional": {
+   "rule": "always_true",
+   "optional": true
+  }
+ }
+}

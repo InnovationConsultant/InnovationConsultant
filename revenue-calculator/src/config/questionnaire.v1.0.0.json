@@ -1,0 +1,996 @@
+{
+ "questionnaire_version": "1.0.0",
+ "_note": "Data-action texts other than EC7, all workflow descriptions and screen intros are DRAFT copy for RI review.",
+ "numeric_unknown_label": "I don't know",
+ "inventory_options": [
+  {
+   "value": "na",
+   "label": "Not applicable"
+  },
+  {
+   "value": "missing",
+   "label": "Not in place"
+  },
+  {
+   "value": "manual",
+   "label": "Yes, done manually"
+  },
+  {
+   "value": "automated",
+   "label": "Yes, automated"
+  },
+  {
+   "value": "unsure",
+   "label": "Not sure"
+  }
+ ],
+ "track_question": "Which of these do you track results for?",
+ "enablement_unsure_label": "Not sure",
+ "modules": {
+  "A": [
+   {
+    "id": "A1",
+    "type": "choice",
+    "label": "How does your business mainly make money?",
+    "options": [
+     {
+      "value": "ecommerce",
+      "label": "E-commerce"
+     },
+     {
+      "value": "events",
+      "label": "Ticketed events or programs"
+     },
+     {
+      "value": "both",
+      "label": "Both"
+     }
+    ],
+    "routes": true
+   },
+   {
+    "id": "A1_primary",
+    "type": "choice",
+    "label": "Which one brings in more revenue?",
+    "show_if": {
+     "A1": [
+      "both"
+     ]
+    },
+    "options": [
+     {
+      "value": "ecommerce",
+      "label": "E-commerce"
+     },
+     {
+      "value": "events",
+      "label": "Ticketed events or programs"
+     }
+    ]
+   },
+   {
+    "id": "A2",
+    "type": "choice",
+    "label": "Where do you sell or register?",
+    "options_by_branch": {
+     "ecommerce": [
+      {
+       "value": "shopify",
+       "label": "Shopify"
+      },
+      {
+       "value": "woocommerce",
+       "label": "WooCommerce"
+      },
+      {
+       "value": "bigcommerce",
+       "label": "BigCommerce"
+      },
+      {
+       "value": "squarespace",
+       "label": "Squarespace"
+      },
+      {
+       "value": "amazon",
+       "label": "Amazon"
+      },
+      {
+       "value": "custom_legacy",
+       "label": "Custom/legacy"
+      },
+      {
+       "value": "other",
+       "label": "Other"
+      }
+     ],
+     "events": [
+      {
+       "value": "eventbrite",
+       "label": "Eventbrite"
+      },
+      {
+       "value": "stripe_checkout",
+       "label": "Stripe Checkout"
+      },
+      {
+       "value": "stripe_payment_links",
+       "label": "Stripe payment links"
+      },
+      {
+       "value": "ticket_tailor",
+       "label": "Ticket Tailor"
+      },
+      {
+       "value": "luma",
+       "label": "Luma"
+      },
+      {
+       "value": "custom_legacy",
+       "label": "Custom/legacy"
+      },
+      {
+       "value": "other",
+       "label": "Other"
+      },
+      {
+       "value": "offline_only",
+       "label": "Offline only"
+      }
+     ]
+    }
+   },
+   {
+    "id": "A3",
+    "type": "choice",
+    "label": "Which email or CRM platform do you use?",
+    "options": [
+     {
+      "value": "klaviyo",
+      "label": "Klaviyo"
+     },
+     {
+      "value": "brevo",
+      "label": "Brevo"
+     },
+     {
+      "value": "mailchimp",
+      "label": "Mailchimp"
+     },
+     {
+      "value": "omnisend",
+      "label": "Omnisend"
+     },
+     {
+      "value": "hubspot",
+      "label": "HubSpot"
+     },
+     {
+      "value": "built_in",
+      "label": "Built into my store"
+     },
+     {
+      "value": "other",
+      "label": "Other"
+     },
+     {
+      "value": "none",
+      "label": "None"
+     }
+    ]
+   },
+   {
+    "id": "A4",
+    "type": "choice",
+    "label": "Annual revenue range",
+    "options": [
+     {
+      "value": "under-50k",
+      "label": "Under $50K"
+     },
+     {
+      "value": "50-150k",
+      "label": "$50–150K"
+     },
+     {
+      "value": "150-500k",
+      "label": "$150–500K"
+     },
+     {
+      "value": "500k-1m",
+      "label": "$500K–1M"
+     },
+     {
+      "value": "1-5m",
+      "label": "$1–5M"
+     },
+     {
+      "value": "5m-plus",
+      "label": "$5M+"
+     }
+    ]
+   },
+   {
+    "id": "A5",
+    "type": "choice",
+    "label": "Who runs marketing?",
+    "options": [
+     {
+      "value": "just_me",
+      "label": "Just me"
+     },
+     {
+      "value": "1_2_people",
+      "label": "1–2 people"
+     },
+     {
+      "value": "team",
+      "label": "A team"
+     },
+     {
+      "value": "agency",
+      "label": "An agency"
+     }
+    ]
+   }
+  ],
+  "B_ecommerce": [
+   {
+    "id": "EC1",
+    "type": "number",
+    "kind": "int",
+    "label": "Monthly website sessions",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Find monthly sessions in your store analytics or Google Analytics (last full month).",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EC2",
+    "type": "number",
+    "kind": "int",
+    "label": "Monthly orders",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Find orders for the last full month in your store admin.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EC3",
+    "type": "number",
+    "kind": "currency",
+    "label": "Average order value",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Find average order value in your store analytics (last 90 days).",
+    "unit": "$",
+    "allow_unknown": true,
+    "required_for_dollars": true
+   },
+   {
+    "id": "EC4",
+    "type": "number",
+    "kind": "percent",
+    "label": "Gross margin",
+    "min": 1,
+    "max": 95,
+    "hint": null,
+    "data_action": "Ask your bookkeeper for gross margin, or estimate (price minus product cost) ÷ price.",
+    "unit": "%",
+    "allow_unknown": true
+   },
+   {
+    "id": "EC5",
+    "type": "number",
+    "kind": "int",
+    "label": "Abandoned checkouts with contact info per month",
+    "min": null,
+    "max": null,
+    "hint": "In Shopify: Orders → Abandoned checkouts.",
+    "data_action": "Count last month's abandoned checkouts that include an email address. In Shopify: Orders → Abandoned checkouts.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EC6",
+    "type": "number",
+    "kind": "int",
+    "label": "Unique customers who bought in the last 12 months",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Export customers with an order in the last 12 months from your store admin and count them.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EC7",
+    "type": "number",
+    "kind": "percent_or_count",
+    "label": "Current repeat purchase rate: % of those customers who bought 2 or more times",
+    "min": 0,
+    "max": 100,
+    "hint": null,
+    "data_action": "Find your returning customer rate in your store's analytics.",
+    "unit": "%",
+    "allow_unknown": true,
+    "count_label": "Or enter a count of repeat buyers"
+   },
+   {
+    "id": "EC8",
+    "type": "number",
+    "kind": "int",
+    "label": "Past customers with no purchase in 12+ months who can still be emailed",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "In your email platform, count subscribed contacts whose last order is more than 12 months ago.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EC9",
+    "type": "number",
+    "kind": "int",
+    "label": "Email subscribers who have never purchased",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "In your email platform, count subscribed contacts with zero orders.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EC10",
+    "type": "choice",
+    "label": "Do customers run out of and rebuy your products?",
+    "options": [
+     {
+      "value": "yes",
+      "label": "Yes"
+     },
+     {
+      "value": "no",
+      "label": "No"
+     },
+     {
+      "value": "some",
+      "label": "Some products"
+     }
+    ],
+    "followup": {
+     "id": "EC10_cycle",
+     "type": "number",
+     "kind": "int",
+     "label": "Typical reorder cycle (days)",
+     "min": 15,
+     "max": 365,
+     "hint": null,
+     "data_action": null,
+     "unit": "days",
+     "allow_unknown": true
+    }
+   }
+  ],
+  "B_events": [
+   {
+    "id": "EV1_type",
+    "type": "choice",
+    "label": "What kind of events do you run?",
+    "options": [
+     {
+      "value": "single_annual",
+      "label": "Single or annual event"
+     },
+     {
+      "value": "recurring_community",
+      "label": "Recurring community events"
+     },
+     {
+      "value": "workshops_programs",
+      "label": "Workshops or programs"
+     },
+     {
+      "value": "paid_experiences",
+      "label": "Paid experiences"
+     }
+    ]
+   },
+   {
+    "id": "EV1",
+    "type": "number",
+    "kind": "int",
+    "label": "Events per year",
+    "min": 1,
+    "max": 365,
+    "hint": null,
+    "data_action": "Count the events you ran in the last 12 months.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV2",
+    "type": "number",
+    "kind": "int",
+    "label": "Average capacity per event",
+    "min": 1,
+    "max": null,
+    "hint": null,
+    "data_action": "Use the seat or ticket limit you usually set.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV3",
+    "type": "number",
+    "kind": "int",
+    "label": "Average tickets sold per event",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Divide tickets sold in the last 12 months by the number of events.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV4",
+    "type": "number",
+    "kind": "currency",
+    "label": "Average revenue per attendee, including add-ons",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Divide event revenue (including add-ons) by attendees for the last 12 months.",
+    "unit": "$",
+    "allow_unknown": true
+   },
+   {
+    "id": "EV5",
+    "type": "number",
+    "kind": "percent",
+    "label": "Contribution after per-head costs (venue, food, materials)",
+    "min": 1,
+    "max": 95,
+    "hint": null,
+    "data_action": "Estimate (revenue per attendee minus per-head costs) ÷ revenue per attendee.",
+    "unit": "%",
+    "allow_unknown": true
+   },
+   {
+    "id": "EV6",
+    "type": "number",
+    "kind": "int",
+    "label": "Event page visits per event",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Find page views for your event pages in your ticketing or web analytics.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV7",
+    "type": "number",
+    "kind": "int",
+    "label": "Incomplete registrations with contact info per event",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Check your ticketing platform for abandoned or incomplete orders that include an email.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV8",
+    "type": "number",
+    "kind": "int",
+    "label": "Unique attendees in the last 12 months",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Export attendees for the last 12 months and remove duplicates by email.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV9",
+    "type": "number",
+    "kind": "int",
+    "label": "Of those, how many attended more than once?",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "In the same export, count emails that appear on two or more events.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV10",
+    "type": "number",
+    "kind": "int",
+    "label": "Past attendees with no attendance in 12+ months who can be emailed",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "Count subscribed contacts whose last event was more than 12 months ago.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV11",
+    "type": "number",
+    "kind": "int",
+    "label": "Email subscribers who have never bought a ticket",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": "In your email platform, count subscribed contacts who have never registered.",
+    "unit": null,
+    "allow_unknown": true
+   },
+   {
+    "id": "EV12",
+    "type": "choice",
+    "label": "Do you sell add-ons or upgrades (VIP, materials, recordings)?",
+    "options": [
+     {
+      "value": "yes",
+      "label": "Yes"
+     },
+     {
+      "value": "no",
+      "label": "No"
+     }
+    ]
+   }
+  ],
+  "D": [
+   {
+    "id": "D1",
+    "workflow": "E1",
+    "label": "Do orders or registrations reach your email/CRM automatically?",
+    "levels": [
+     "No",
+     "Manual exports or imports",
+     "Automatic, with some gaps",
+     "Automatic and reliable"
+    ]
+   },
+   {
+    "id": "D2",
+    "workflow": "E2",
+    "label": "Is each contact's purchase or attendance history stored on the contact?",
+    "levels": [
+     "No",
+     "In a spreadsheet",
+     "Partly",
+     "Yes, complete"
+    ]
+   },
+   {
+    "id": "D3",
+    "workflow": "E3",
+    "label": "Can you send to segments by recency, frequency or spend?",
+    "levels": [
+     "No",
+     "By hand-built lists",
+     "Some saved segments",
+     "Live behavioral segments"
+    ]
+   },
+   {
+    "id": "D4",
+    "workflow": "E4",
+    "label": "Do customer actions trigger messages automatically?",
+    "levels": [
+     "No",
+     "One or two",
+     "Several",
+     "Most key actions"
+    ]
+   },
+   {
+    "id": "D5",
+    "workflow": "E5",
+    "label": "Can you see revenue by workflow or campaign?",
+    "levels": [
+     "No",
+     "Rough estimates",
+     "For some",
+     "For all"
+    ]
+   }
+  ],
+  "E": [
+   {
+    "id": "PERF1",
+    "type": "number",
+    "kind": "int",
+    "label": "Messages sent to abandoned checkouts in the last 30 days",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": null,
+    "unit": null,
+    "allow_unknown": true,
+    "note": "Attributed by your platform"
+   },
+   {
+    "id": "PERF2",
+    "type": "number",
+    "kind": "int",
+    "label": "Orders attributed to them in the last 30 days",
+    "min": null,
+    "max": null,
+    "hint": null,
+    "data_action": null,
+    "unit": null,
+    "allow_unknown": true,
+    "note": "Attributed by your platform"
+   }
+  ],
+  "G": [
+   {
+    "id": "G1",
+    "type": "choice",
+    "label": "Where do you sell?",
+    "options": [
+     {
+      "value": "online_only",
+      "label": "Online only"
+     },
+     {
+      "value": "online_retail",
+      "label": "Online + retail"
+     },
+     {
+      "value": "online_wholesale",
+      "label": "Online + wholesale"
+     },
+     {
+      "value": "online_marketplaces",
+      "label": "Online + marketplaces"
+     },
+     {
+      "value": "several",
+      "label": "Several of these"
+     }
+    ]
+   },
+   {
+    "id": "G2",
+    "type": "choice",
+    "label": "How many separate customer databases or lists do you maintain?",
+    "options": [
+     {
+      "value": "1",
+      "label": "1"
+     },
+     {
+      "value": "2",
+      "label": "2"
+     },
+     {
+      "value": "3plus",
+      "label": "3+"
+     },
+     {
+      "value": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   {
+    "id": "G3",
+    "type": "choice",
+    "label": "Is your store or ticketing connected to your email platform natively or with a standard connector?",
+    "options": [
+     {
+      "value": "yes",
+      "label": "Yes"
+     },
+     {
+      "value": "no",
+      "label": "No"
+     },
+     {
+      "value": "no_email_platform",
+      "label": "No email platform yet"
+     },
+     {
+      "value": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   {
+    "id": "G4",
+    "type": "choice",
+    "label": "How clean is your contact data?",
+    "options": [
+     {
+      "value": "clean",
+      "label": "Clean"
+     },
+     {
+      "value": "some_duplicates",
+      "label": "Some duplicates"
+     },
+     {
+      "value": "messy",
+      "label": "Messy"
+     },
+     {
+      "value": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   }
+  ],
+  "F": [
+   {
+    "id": "F1",
+    "type": "choice",
+    "label": "When do you want this running?",
+    "options": [
+     {
+      "value": "this_month",
+      "label": "This month"
+     },
+     {
+      "value": "1-3_months",
+      "label": "1–3 months"
+     },
+     {
+      "value": "3-6_months",
+      "label": "3–6 months"
+     },
+     {
+      "value": "exploring",
+      "label": "Exploring"
+     }
+    ]
+   },
+   {
+    "id": "F2",
+    "type": "choice",
+    "label": "Implementation budget range",
+    "options": [
+     {
+      "value": "under_1500",
+      "label": "Under $1,500"
+     },
+     {
+      "value": "1500-3300",
+      "label": "$1,500–3,300"
+     },
+     {
+      "value": "3300-5000",
+      "label": "$3,300–5,000"
+     },
+     {
+      "value": "5000_plus",
+      "label": "$5,000+"
+     },
+     {
+      "value": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   {
+    "id": "F3",
+    "type": "number",
+    "kind": "currency",
+    "label": "Monthly budget for new tools",
+    "min": 0,
+    "max": null,
+    "hint": null,
+    "data_action": null,
+    "unit": "$",
+    "allow_unknown": false,
+    "default": 0
+   },
+   {
+    "id": "F4",
+    "type": "choice",
+    "label": "Who runs it after launch?",
+    "options": [
+     {
+      "value": "me",
+      "label": "Me"
+     },
+     {
+      "value": "my_team",
+      "label": "My team"
+     },
+     {
+      "value": "managed",
+      "label": "I'd want it managed"
+     },
+     {
+      "value": "no_one_yet",
+      "label": "No one yet"
+     }
+    ]
+   }
+  ]
+ },
+ "percent_fields": [
+  "EC4",
+  "EC7",
+  "EV5"
+ ],
+ "validation": {
+  "hard": [
+   {
+    "id": "orders_le_sessions",
+    "rule": "lte",
+    "a": "EC2",
+    "b": "EC1",
+    "message": "Orders can't exceed sessions."
+   },
+   {
+    "id": "tickets_le_capacity",
+    "rule": "lte",
+    "a": "EV3",
+    "b": "EV2",
+    "message": "Tickets sold can't exceed capacity."
+   },
+   {
+    "id": "repeat_le_attendees",
+    "rule": "lte",
+    "a": "EV9",
+    "b": "EV8",
+    "message": "Repeat buyers can't exceed total buyers."
+   },
+   {
+    "id": "repeat_count_le_customers",
+    "rule": "lte_count",
+    "a": "EC7",
+    "b": "EC6",
+    "message": "Repeat buyers can't exceed total buyers."
+   },
+   {
+    "id": "aov_positive",
+    "rule": "gt0",
+    "fields": [
+     "EC3",
+     "EV4"
+    ],
+    "message": "Enter an amount above $0, or choose I don't know."
+   },
+   {
+    "id": "margin_range",
+    "rule": "range",
+    "fields": [
+     "EC4",
+     "EV5"
+    ],
+    "min": 1,
+    "max": 95,
+    "message": "Enter a margin between 1% and 95%."
+   },
+   {
+    "id": "events_range",
+    "rule": "range",
+    "fields": [
+     "EV1"
+    ],
+    "min": 1,
+    "max": 365,
+    "message": "Enter between 1 and 365 events a year."
+   },
+   {
+    "id": "capacity_min",
+    "rule": "range",
+    "fields": [
+     "EV2"
+    ],
+    "min": 1,
+    "max": null,
+    "message": "Enter a capacity of at least 1."
+   },
+   {
+    "id": "cycle_range",
+    "rule": "range",
+    "fields": [
+     "EC10_cycle"
+    ],
+    "min": 15,
+    "max": 365,
+    "message": "Enter a cycle between 15 and 365 days."
+   },
+   {
+    "id": "repeat_pct_range",
+    "rule": "range",
+    "fields": [
+     "EC7"
+    ],
+    "min": 0,
+    "max": 100,
+    "message": "Enter a percentage between 0 and 100.",
+    "only_mode": "pct"
+   },
+   {
+    "id": "non_negative",
+    "rule": "gte0",
+    "fields": [
+     "EC1",
+     "EC2",
+     "EC5",
+     "EC6",
+     "EC8",
+     "EC9",
+     "EV3",
+     "EV6",
+     "EV7",
+     "EV8",
+     "EV9",
+     "EV10",
+     "EV11",
+     "PERF1",
+     "PERF2",
+     "F3"
+    ],
+    "message": "Enter 0 or more."
+   }
+  ],
+  "warn": [
+   {
+    "id": "high_cvr",
+    "rule": "ratio_gt",
+    "a": "EC2",
+    "b": "EC1",
+    "threshold_ref": "A16.max_conversion_rate",
+    "message": "That's an unusually high conversion rate. Please double-check."
+   },
+   {
+    "id": "abandoned_high",
+    "rule": "ratio_gt",
+    "a": "EC5",
+    "b": "EC2",
+    "threshold_ref": "A16.abandoned_to_orders_ratio",
+    "message": "That's many abandoned checkouts relative to orders. Check the report you used."
+   },
+   {
+    "id": "lapsed_high",
+    "rule": "ratio_gt",
+    "a": "EC8",
+    "b": "EC6",
+    "threshold_ref": "A16.lapsed_to_active_ratio",
+    "message": "Lapsed customers look high relative to active customers."
+   },
+   {
+    "id": "subscribers_high",
+    "rule": "value_gt",
+    "fields": [
+     "EC9",
+     "EV11"
+    ],
+    "threshold_ref": "A16.max_subscribers",
+    "message": "Please confirm the subscriber count."
+   },
+   {
+    "id": "visits_lt_tickets",
+    "rule": "lt",
+    "a": "EV6",
+    "b": "EV3",
+    "message": "Page visits are lower than tickets sold. Please double-check."
+   }
+  ],
+  "percent_normalize": {
+   "below": 1,
+   "message": "Did you mean {pct}%?"
+  }
+ },
+ "contact": {
+  "privacy_url": "TODO",
+  "consent_text": "Yes, send me the report and occasional emails from Resilient Innovation. I can unsubscribe anytime.",
+  "consent_text_version": "1"
+ }
+}

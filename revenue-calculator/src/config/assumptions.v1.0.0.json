@@ -1,0 +1,368 @@
+{
+ "assumptions_version": "1.0.0",
+ "_note": "min/max/step bounds for user adjustments are DRAFT values (not in the spec) for RI review.",
+ "source_labels": {
+  "published_benchmark_verified": "Published benchmark",
+  "published_benchmark_unverified": "Scenario: source pending verification",
+  "ri_scenario": "RI scenario assumption: not an industry benchmark",
+  "proxy": "Proxy: not an event benchmark",
+  "ri_policy": "RI policy setting",
+  "hypothetical": "Hypothetical scenario"
+ },
+ "assumptions": [
+  {
+   "id": "A1",
+   "package": "P1",
+   "label": "Abandoned checkout placed-order rate",
+   "denominator": "Abandoned checkouts with contact info that receive the flow",
+   "period": "per month",
+   "values": {
+    "conservative": 0.02,
+    "moderate": 0.0333,
+    "higher": 0.0769
+   },
+   "unit": "pct",
+   "type": "published_benchmark",
+   "source": "Klaviyo 2024 abandoned-cart benchmark (moderate and higher values). TODO(RI): verify source and denominator before launch.",
+   "source_date": "2026-12",
+   "population": "Abandoned checkouts with contact info that receive the flow",
+   "limitations": "Attributed by the email platform, not proven incremental. Some recovered orders would have happened anyway.",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.001,
+   "value_types": {
+    "conservative": "ri_scenario",
+    "moderate": "published_benchmark",
+    "higher": "published_benchmark"
+   }
+  },
+  {
+   "id": "A2",
+   "package": "P2",
+   "label": "Monthly first-purchase rate",
+   "denominator": "Never-purchased subscribers at start",
+   "period": "per month",
+   "values": {
+    "conservative": 0.001,
+    "moderate": 0.0025,
+    "higher": 0.005
+   },
+   "unit": "pct",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "Never-purchased subscribers at start",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 0.03,
+   "step": 0.0005
+  },
+  {
+   "id": "A3",
+   "package": "P3",
+   "label": "Repeat-rate lift",
+   "denominator": "Unique customers in the last 12 months",
+   "period": "annual",
+   "values": {
+    "conservative": 2,
+    "moderate": 4,
+    "higher": 6
+   },
+   "unit": "points",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "Unique customers in the last 12 months",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 20,
+   "step": 0.5
+  },
+  {
+   "id": "A4",
+   "package": "P3",
+   "label": "Extra orders per new repeat buyer",
+   "denominator": "New repeat buyers",
+   "period": "annual",
+   "values": {
+    "conservative": 1,
+    "moderate": 1,
+    "higher": 1
+   },
+   "unit": "count",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "New repeat buyers",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 6,
+   "step": 0.5
+  },
+  {
+   "id": "A5",
+   "package": "P4",
+   "label": "Win-back return rate",
+   "denominator": "Customers lapsed 12+ months who can be emailed",
+   "period": "one-time",
+   "values": {
+    "conservative": 0.01,
+    "moderate": 0.03,
+    "higher": 0.05
+   },
+   "unit": "pct",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "Customers lapsed 12+ months who can be emailed",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.005
+  },
+  {
+   "id": "A6",
+   "package": "P5",
+   "label": "Conversion lift",
+   "denominator": "Current monthly orders",
+   "period": "per month",
+   "values": {
+    "conservative": 0.05,
+    "moderate": 0.1,
+    "higher": 0.2
+   },
+   "unit": "relative_pct",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "Current monthly orders",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "A7",
+   "package": "P6",
+   "label": "Subscriber-to-ticket rate per event",
+   "denominator": "Never-bought subscribers at start",
+   "period": "per event",
+   "values": {
+    "conservative": 0.0025,
+    "moderate": 0.005,
+    "higher": 0.01
+   },
+   "unit": "pct",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "Never-bought subscribers at start",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005
+  },
+  {
+   "id": "A8",
+   "package": "P7",
+   "label": "Repeat attendance lift",
+   "denominator": "Attendees in the last 12 months",
+   "period": "annual",
+   "values": {
+    "conservative": 3,
+    "moderate": 6,
+    "higher": 10
+   },
+   "unit": "points",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "Attendees in the last 12 months",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 30,
+   "step": 0.5
+  },
+  {
+   "id": "A9",
+   "package": "P7",
+   "label": "Extra events per new repeat attendee",
+   "denominator": "New repeat attendees",
+   "period": "annual",
+   "values": {
+    "conservative": null,
+    "moderate": null,
+    "higher": null
+   },
+   "unit": "count",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "New repeat attendees",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 12,
+   "step": 1,
+   "values_by_event_type": {
+    "single_annual": 1,
+    "paid_experiences": 1,
+    "recurring_community": 2,
+    "workshops_programs": 2
+   },
+   "_note": "Spec: '1 annual types / 2 recurring'. Mapping of the four EV1 event types to annual vs recurring is a DRAFT for RI review."
+  },
+  {
+   "id": "A10",
+   "package": "P8",
+   "label": "Dormant attendee return rate",
+   "denominator": "Past attendees with no attendance in 12+ months, with consent",
+   "period": "one-time",
+   "values": {
+    "conservative": 0.01,
+    "moderate": 0.03,
+    "higher": 0.05
+   },
+   "unit": "pct",
+   "type": "ri_scenario",
+   "source": "Resilient Innovation scenario",
+   "source_date": "2026-12",
+   "population": "Past attendees with no attendance in 12+ months, with consent",
+   "limitations": "",
+   "verified": false,
+   "user_adjustable": true,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.005
+  },
+  {
+   "id": "A11",
+   "package": "P9",
+   "label": "Registration recovery rate",
+   "denominator": "Incomplete registrations with contact info",
+   "period": "per event",
+   "values": {
+    "conservative": null,
+    "moderate": null,
+    "higher": null
+   },
+   "unit": "pct",
+   "type": "proxy",
+   "source": "",
+   "source_date": "2026-12",
+   "population": "Incomplete registrations with contact info",
+   "limitations": "No event registration benchmark exists. Uses the e-commerce checkout rate as a proxy only when enabled.",
+   "verified": false,
+   "user_adjustable": false,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.001,
+   "uses_values_of": "A1",
+   "enabled": false
+  },
+  {
+   "id": "A12",
+   "package": "all",
+   "label": "Implementation months (L) and ramp months (R)",
+   "type": "ri_scenario",
+   "unit": "months",
+   "values": {
+    "L": 1,
+    "R": 3
+   },
+   "user_adjustable": true,
+   "bounds": {
+    "L": {
+     "min": 0,
+     "max": 6,
+     "step": 1
+    },
+    "R": {
+     "min": 1,
+     "max": 12,
+     "step": 1
+    }
+   },
+   "verified": false,
+   "limitations": "Modeling assumption, not an RI delivery timeline."
+  },
+  {
+   "id": "A13",
+   "package": "all",
+   "label": "Payback window (T)",
+   "type": "ri_policy",
+   "unit": "months",
+   "values": {
+    "default": 12,
+    "alternative": 18
+   },
+   "user_adjustable": true,
+   "options": [
+    12,
+    18
+   ],
+   "verified": false
+  },
+  {
+   "id": "A14",
+   "package": "P4,P8",
+   "label": "One-time response curve after go-live",
+   "type": "ri_scenario",
+   "unit": "share",
+   "values": {
+    "curve": [
+     0.5,
+     0.3,
+     0.2
+    ]
+   },
+   "user_adjustable": false,
+   "verified": false
+  },
+  {
+   "id": "A15",
+   "package": "F1",
+   "label": "Front-door traffic thresholds",
+   "type": "ri_scenario",
+   "unit": "count",
+   "values": {
+    "sessions_per_month": 1000,
+    "event_page_visits_per_event": 300
+   },
+   "user_adjustable": false,
+   "verified": false
+  },
+  {
+   "id": "A16",
+   "package": "validation",
+   "label": "Validation warning thresholds",
+   "type": "ri_policy",
+   "unit": "mixed",
+   "values": {
+    "max_conversion_rate": 0.15,
+    "abandoned_to_orders_ratio": 5,
+    "lapsed_to_active_ratio": 10,
+    "max_subscribers": 1000000
+   },
+   "user_adjustable": false,
+   "verified": false
+  }
+ ]
+}

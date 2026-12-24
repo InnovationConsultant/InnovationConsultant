@@ -1,0 +1,188 @@
+{
+ "services_version": "1.0.0",
+ "_note": "CTA URLs are placeholders until RI supplies them. Reason bullet templates are DRAFT copy for RI review.",
+ "services": {
+  "campaign_engine": {
+   "name": "Campaign Engine",
+   "price": 1500,
+   "price_label": "From $1,500",
+   "label": "Starting price, not a quote",
+   "cta_url": "TODO"
+  },
+  "revenue_engine": {
+   "name": "Revenue Engine",
+   "price": 3300,
+   "price_label": "From $3,300",
+   "label": "Starting price, not a quote",
+   "cta_url": "TODO"
+  },
+  "custom": {
+   "name": "Custom Systems Implementation",
+   "price": 5000,
+   "price_label": "From $5,000",
+   "label": "Starting price, not a quote",
+   "cta_url": "TODO",
+   "scoped_through": "diagnostic"
+  },
+  "strategy_session": {
+   "name": "Business Systems Strategy Session",
+   "price": 150,
+   "price_label": "$150",
+   "label": "Fixed",
+   "cta_url": "https://calendar.app.google/D7xo3R4H2ydD5M9z5"
+  },
+  "diagnostic": {
+   "name": "Comprehensive Systems Diagnostic",
+   "price": null,
+   "price_label": "Scope-based",
+   "label": "",
+   "cta_url": "TODO"
+  },
+  "workshop": {
+   "name": "Revenue Recovery Mapping Workshop",
+   "price": null,
+   "price_label": "",
+   "label": "",
+   "cta_url": "TODO"
+  },
+  "optimization": {
+   "name": "Optimization through a Business Systems Strategy Session",
+   "price": 150,
+   "price_label": "$150",
+   "label": "Fixed",
+   "cta_url": "https://calendar.app.google/D7xo3R4H2ydD5M9z5",
+   "via": "strategy_session"
+  }
+ },
+ "complexity": {
+  "unclear_not_sure_min": 3,
+  "not_sure_questions": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "G1",
+   "G2",
+   "G3",
+   "G4"
+  ],
+  "high": {
+   "A2": [
+    "custom_legacy"
+   ],
+   "G3": [
+    "no"
+   ],
+   "G2": [
+    "3plus"
+   ]
+  },
+  "moderate": {
+   "G2": [
+    "2"
+   ],
+   "G1": [
+    "online_wholesale",
+    "several"
+   ],
+   "G4": [
+    "messy"
+   ],
+   "automation_coverage_min": 0.5,
+   "rebuild_core_min": 3
+  }
+ },
+ "solution_by_tier": {
+  "unclear": "diagnostic",
+  "high": "custom",
+  "moderate": "revenue_engine",
+  "low": "campaign_engine"
+ },
+ "readiness": {
+  "not_ready": {
+   "F1": [
+    "exploring"
+   ],
+   "F2_and_F4": {
+    "F2": [
+     "under_1500"
+    ],
+    "F4": [
+     "no_one_yet"
+    ]
+   }
+  },
+  "prereq": {
+   "G4": [
+    "messy"
+   ]
+  }
+ },
+ "outlook_text": {
+  "supported_conservative": "Your modeled capacity covers the starting price even under conservative assumptions.",
+  "supported_moderate": "Your modeled capacity covers the starting price under moderate assumptions, but not under conservative ones.",
+  "below_starting_price": "Your modeled capacity is below the starting price under moderate assumptions.",
+  "not_calculable": "We can't calculate capacity yet, because margin is unknown or no infrastructure opportunity could be modeled.",
+  "not_applicable": "The Diagnostic is scope-based, so capacity is shown without comparing it to a price."
+ },
+ "readiness_text": {
+  "ready": "Ready to implement.",
+  "ready_with_prerequisites": "Ready, with foundational prerequisites to build first.",
+  "not_ready": "Not ready yet. Timing, budget or ownership needs to be settled first."
+ },
+ "next_actions": {
+  "book_diagnostic": {
+   "text": "Book a Comprehensive Systems Diagnostic",
+   "service": "diagnostic"
+  },
+  "join_workshop": {
+   "text": "Join the Revenue Recovery Mapping Workshop",
+   "service": "workshop",
+   "solution_note": "When you're ready"
+  },
+  "book_strategy_session": {
+   "text": "Book a Business Systems Strategy Session",
+   "service": "strategy_session"
+  },
+  "book_scoping": {
+   "text": "Book a scoping conversation for {solution}",
+   "service": "{solution_key}"
+  },
+  "validate_business_case": {
+   "text": "Validate the business case for {solution} before implementation, either through a scoping conversation that confirms baselines and non-revenue value, or through a Business Systems Strategy Session ($150)",
+   "service": "strategy_session",
+   "copy": "Your modeled financial case is uncertain under conservative assumptions. Before you invest, confirm your baselines ({inputs}) and weigh the operational benefits listed above.",
+   "_open_item": "RI to confirm whether scoping conversations are free."
+  }
+ },
+ "reason_templates": {
+  "custom_legacy": "Your platform is custom or legacy, which needs custom integration work.",
+  "no_connector": "Your store or ticketing isn't connected to your email platform with a standard connector.",
+  "many_databases": "You keep three or more separate customer databases or lists.",
+  "two_databases": "You keep two customer databases or lists that need to be joined.",
+  "multi_channel": "You sell through several channels, which adds integration work.",
+  "messy_data": "Your contact data needs cleanup before automation can be trusted.",
+  "rebuild": "{n} core workflows already run but need rebuilding or measurement.",
+  "not_sure": "Several setup answers were 'Not sure', so the scope needs to be confirmed first.",
+  "build_items": "Your build list has {n} items, starting with {first}.",
+  "tier0": "Foundational gaps come first: {items}.",
+  "standard_connector": "Your platform connects to your email tool with a standard connector.",
+  "optimize": "Your core workflows are already in place; the opportunity is optimization."
+ },
+ "non_revenue_value": {
+  "manual_min": 3,
+  "unknown_min": 3,
+  "G4": [
+   "messy",
+   "some_duplicates"
+  ],
+  "text": {
+   "manual": "Reduce manual work in {n} workflows",
+   "e1_manual": "Remove manual exports and imports",
+   "e5_unmeasured": "See which workflows produce revenue",
+   "unknowns": "Gain visibility into what's running",
+   "clean_data": "Cleaner customer data"
+  }
+ }
+}

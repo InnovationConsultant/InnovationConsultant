@@ -1,0 +1,19 @@
+{
+  "_description": "T1 — E-commerce simulation (skincare), Section 14",
+  "answers": {
+    "A1": "ecommerce", "A2": "shopify", "A3": "klaviyo", "A4": "150-500k", "A5": "just_me",
+    "EC1": 20000, "EC2": 280, "EC3": 65, "EC4": 55, "EC5": 150,
+    "EC6": 2400, "EC7": 24, "EC7_mode": "pct", "EC8": 1800, "EC9": 3000, "EC10": "yes", "EC10_cycle": 60,
+    "inventory": {
+      "FD1": "automated", "FD2": "automated", "FD3": "automated", "CD1": "automated",
+      "C1": "missing", "CD2": "missing", "R2": "missing", "CD4": "missing", "RA1": "missing", "RA2": "missing",
+      "FD4": "missing", "C3": "missing", "CD5": "missing",
+      "C5": "manual", "R1": "manual",
+      "C4": "na", "R4": "na", "R5": "na"
+    },
+    "tracked": [],
+    "D1": 2, "D2": 2, "D3": 0, "D4": 1, "D5": 0,
+    "G1": "online_only", "G2": "1", "G3": "yes", "G4": "some_duplicates",
+    "F1": "1-3_months", "F2": "1500-3300", "F3": 0, "F4": "me"
+  }
+}

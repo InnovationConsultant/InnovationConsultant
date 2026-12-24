@@ -1,0 +1,144 @@
+{
+ "findings_version": "1.0.0",
+ "headline_rank": [
+  "F1",
+  "F2",
+  "F3",
+  "F8",
+  "F4"
+ ],
+ "headline_unpriced_text": "Your biggest opportunity can't be priced yet.",
+ "tier0_findings": [
+  "F1",
+  "F2",
+  "F3",
+  "F8"
+ ],
+ "manual_count_excludes_stages": [
+  "enablement"
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "title": "Front door",
+   "template": "About {sessions} people visit each month, and there's no reliable way to reach them again. Every other lifecycle workflow depends on capturing them first.",
+   "template_events": "About {visits} people visit each event page, and there's no reliable way to reach them again. Every other lifecycle workflow depends on capturing them first.",
+   "build": [
+    "FD1",
+    "FD3"
+   ]
+  },
+  {
+   "id": "F2",
+   "title": "Identification",
+   "template": "Checkouts and registrations don't capture contact details early enough to follow up, so recovery can't run.",
+   "build": [
+    "FD2"
+   ]
+  },
+  {
+   "id": "F3",
+   "title": "Integration",
+   "template": "Sales data doesn't reach your email platform automatically, so customer-triggered messages can't fire and lists go stale.",
+   "build": [
+    "E1"
+   ],
+   "max_score": 1
+  },
+  {
+   "id": "F4",
+   "title": "Visibility",
+   "template": "You can't currently see which workflows produce revenue.",
+   "build": [
+    "E5"
+   ],
+   "unknown_min": 4,
+   "max_score": 1
+  },
+  {
+   "id": "F5",
+   "title": "Data gaps",
+   "template": "We couldn't size {package}. Here's how to find {input}.",
+   "build": []
+  },
+  {
+   "id": "F6",
+   "title": "Manual load",
+   "template": "{n} workflows depend on someone remembering to do them.",
+   "build": [],
+   "manual_min": 3
+  },
+  {
+   "id": "F7",
+   "title": "Recurring revenue",
+   "template": "A membership, subscription or season pass may be a larger lever. It's a strategy decision, not modeled here.",
+   "build": []
+  },
+  {
+   "id": "F8",
+   "title": "No platform",
+   "template": "You don't have an email or CRM platform yet; platform setup is part of the first step.",
+   "build": [
+    "E1"
+   ]
+  }
+ ],
+ "buildlist": {
+  "package_tiers_exclude_stages": [
+   "enablement"
+  ],
+  "tier3_classes": [
+   "infrastructure"
+  ],
+  "state_order": [
+   "Missing",
+   "Unknown",
+   "Manual",
+   "Underperforming",
+   "Automated, unmeasured"
+  ],
+  "effort_order": [
+   "low",
+   "medium",
+   "high",
+   "variable"
+  ],
+  "verify_states": [
+   "Unknown",
+   "Automated, unmeasured"
+  ],
+  "verify_excludes_stages": [
+   "enablement"
+  ],
+  "measurement_workflow": "E5",
+  "timing": {
+   "0": "now",
+   "1": "now",
+   "2": "next",
+   "3": "later",
+   "4": "alongside"
+  },
+  "timing_labels": {
+   "now": "Now (0–30 days)",
+   "next": "Next (30–90 days)",
+   "later": "Later (90+ days)",
+   "alongside": "Alongside"
+  },
+  "ui_top_n": 8,
+  "reasons": {
+   "tier0": "Foundational: {finding}",
+   "gate": "{package} depends on this before it can run automatically.",
+   "quick_win": "A low-effort build that unlocks {package}.",
+   "headline": "Part of {package}, your largest modeled opportunity.",
+   "tier3": "Part of {package}.",
+   "measurement": "Shows which workflows produce revenue.",
+   "verify": "Confirm it is running and start tracking its results."
+  },
+  "verify_action": "Verify {plain_name} is running and track its results."
+ },
+ "performance_note": "{package} may be larger, but it depends on site or offer performance rather than missing infrastructure, so it isn't the headline.",
+ "preventing_text": {
+  "gate": "{name} isn't in place yet ({state}).",
+  "core": "{name}: {state}."
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "ri-revenue-infrastructure-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Resilient Innovation Revenue Infrastructure Calculator (ric-1.0.0). Static front end, no backend.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

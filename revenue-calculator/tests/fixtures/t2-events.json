@@ -1,0 +1,19 @@
+{
+  "_description": "T2 — Event simulation (monthly workshops), Section 14",
+  "answers": {
+    "A1": "events", "A2": "stripe_payment_links", "A3": "mailchimp", "A4": "50-150k", "A5": "just_me",
+    "EV1_type": "recurring_community", "EV1": 10, "EV2": 60, "EV3": 38, "EV4": 55, "EV5": 60, "EV6": 900,
+    "EV7": "unknown", "EV8": 300, "EV9": 50, "EV10": 800, "EV11": 1400, "EV12": "yes",
+    "inventory": {
+      "CD1": "automated",
+      "FD1": "manual", "C3": "manual", "C4": "manual", "C5": "manual", "CD3": "manual",
+      "FD2": "missing", "FD3": "missing", "FD4": "missing", "C2": "missing", "CD4": "missing", "CD5": "missing",
+      "R3": "missing", "R5": "missing", "RA2": "missing", "RA3": "missing",
+      "R4": "na"
+    },
+    "tracked": [],
+    "D1": 0, "D2": 0, "D3": 0, "D4": 0, "D5": 0,
+    "G1": "online_only", "G2": "1", "G3": "yes", "G4": "some_duplicates",
+    "F1": "1-3_months", "F2": "under_1500", "F3": 25, "F4": "me"
+  }
+}

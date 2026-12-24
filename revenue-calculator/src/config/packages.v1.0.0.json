@@ -1,0 +1,396 @@
+{
+ "packages_version": "1.0.0",
+ "gates": {
+  "FD2": {
+   "type": "hard",
+   "rule": "exists"
+  },
+  "FD1": {
+   "type": "hard",
+   "rule": "exists_or_population"
+  },
+  "E1": {
+   "type": "hard",
+   "rule": "score_gte",
+   "question": "D1",
+   "value": 2
+  },
+  "E2": {
+   "type": "hard",
+   "rule": "score_gte",
+   "question": "D2",
+   "value": 2
+  },
+  "E3": {
+   "type": "hard",
+   "rule": "score_gte",
+   "question": "D3",
+   "value": 2
+  },
+  "E5": {
+   "type": "soft",
+   "rule": "never_blocks"
+  }
+ },
+ "overlap_note": "These opportunities overlap and are not added together.",
+ "attributed_note": "Platform-reported recovered orders are attributed, not proven incremental; some would have happened anyway. Published recovery rates are therefore an upper bound on causal lift.",
+ "capacity_label": "Modeled investment capacity under your inputs and the stated assumptions. It is decision-support information, not a quote or a qualification. Actual implementation cost requires scoping. Timing assumptions (1-month implementation, 3-month ramp) are adjustable modeling assumptions, not RI delivery timelines.",
+ "status_reasons": {
+  "dropped": "Every workflow this opportunity needs is not applicable to your business.",
+  "not_modeled": "We need {inputs} to size this opportunity.",
+  "population_zero": "You reported {count} {population}, so there is nothing to size yet.",
+  "measure_first": "{workflow} is already automated but not measured. Measure it first, then we can size any gap.",
+  "modeled_gap": "{workflow} is running below the comparison point; the figure is the gap to close.",
+  "optimize": "{workflow} is already performing at or above the comparison point. The next step is optimization, not new build.",
+  "proxy_off": "No event registration benchmark",
+  "strategic": "A strategy decision, not modeled here.",
+  "modeled": "Modeled from your inputs and the stated scenario rates.",
+  "modeled_manual": "Modeled as lift above your current manual performance."
+ },
+ "packages": [
+  {
+   "id": "P1",
+   "name": "Checkout Recovery",
+   "branch": [
+    "ecommerce"
+   ],
+   "hard_dependencies": [
+    "FD2"
+   ],
+   "supporting": [
+    "C1",
+    "E4"
+   ],
+   "core": [
+    "C1"
+   ],
+   "required_inputs": [
+    "EC5",
+    "EC3"
+   ],
+   "population_input": "EC5",
+   "formula": "recurring_rate",
+   "period_label_key": "annual_full_run_rate",
+   "period_label": "Annual at full run rate",
+   "assumptions": [
+    "A1"
+   ],
+   "margin_input": "EC4",
+   "class": "infrastructure",
+   "units_label": "recovered orders a year"
+  },
+  {
+   "id": "P2",
+   "name": "First Purchase",
+   "branch": [
+    "ecommerce"
+   ],
+   "hard_dependencies": [
+    "FD1"
+   ],
+   "supporting": [
+    "FD3",
+    "FD4",
+    "C5"
+   ],
+   "core": [
+    "FD3",
+    "FD4"
+   ],
+   "required_inputs": [
+    "EC9",
+    "EC3"
+   ],
+   "population_input": "EC9",
+   "formula": "finite_monthly",
+   "period_label_key": "first_12_months_after_launch",
+   "period_label": "First 12 months after launch",
+   "assumptions": [
+    "A2"
+   ],
+   "margin_input": "EC4",
+   "class": "infrastructure",
+   "units_label": "first-time buyers"
+  },
+  {
+   "id": "P3",
+   "name": "Repeat Purchase",
+   "branch": [
+    "ecommerce"
+   ],
+   "hard_dependencies": [
+    "E2",
+    "E3"
+   ],
+   "supporting": [
+    "CD2",
+    "R2",
+    "R1",
+    "CD4"
+   ],
+   "core": [
+    "CD2",
+    "R1"
+   ],
+   "required_inputs": [
+    "EC6",
+    "EC7",
+    "EC3"
+   ],
+   "population_input": "EC6",
+   "formula": "recurring_points",
+   "period_label_key": "annual_full_run_rate",
+   "period_label": "Annual at full run rate",
+   "assumptions": [
+    "A3",
+    "A4"
+   ],
+   "margin_input": "EC4",
+   "class": "infrastructure",
+   "units_label": "extra orders a year"
+  },
+  {
+   "id": "P4",
+   "name": "Win-back",
+   "branch": [
+    "ecommerce"
+   ],
+   "hard_dependencies": [
+    "E2",
+    "E3"
+   ],
+   "supporting": [
+    "RA1",
+    "RA2"
+   ],
+   "core": [
+    "RA1"
+   ],
+   "required_inputs": [
+    "EC8",
+    "EC3"
+   ],
+   "population_input": "EC8",
+   "formula": "one_time",
+   "period_label_key": "one_time_first_12_months",
+   "period_label": "One-time, first 12 months",
+   "assumptions": [
+    "A5"
+   ],
+   "margin_input": "EC4",
+   "class": "infrastructure",
+   "units_label": "returning customers"
+  },
+  {
+   "id": "P5",
+   "name": "Site Conversion",
+   "branch": [
+    "ecommerce",
+    "events"
+   ],
+   "hard_dependencies": [],
+   "supporting": [
+    "C3",
+    "C4"
+   ],
+   "core": [],
+   "required_inputs": {
+    "ecommerce": [
+     "EC2",
+     "EC3"
+    ],
+    "events": [
+     "EV3",
+     "EV4",
+     "EV1"
+    ]
+   },
+   "population_input": {
+    "ecommerce": "EC2",
+    "events": "EV3"
+   },
+   "formula": {
+    "ecommerce": "recurring_relative",
+    "events": "event_relative"
+   },
+   "period_label_key": "annual_full_run_rate",
+   "period_label": {
+    "ecommerce": "Annual at full run rate",
+    "events": "Annual"
+   },
+   "assumptions": [
+    "A6"
+   ],
+   "margin_input": {
+    "ecommerce": "EC4",
+    "events": "EV5"
+   },
+   "class": "performance",
+   "units_label": {
+    "ecommerce": "extra orders a year",
+    "events": "extra tickets a year"
+   }
+  },
+  {
+   "id": "P6",
+   "name": "Ticket Conversion",
+   "branch": [
+    "events"
+   ],
+   "hard_dependencies": [
+    "FD1",
+    "FD2",
+    "E1"
+   ],
+   "supporting": [
+    "FD4",
+    "C4",
+    "C5"
+   ],
+   "core": [
+    "C4",
+    "C5"
+   ],
+   "required_inputs": [
+    "EV11",
+    "EV4",
+    "EV1"
+   ],
+   "population_input": "EV11",
+   "formula": "event_finite",
+   "period_label_key": "first_12_months",
+   "period_label": "First 12 months",
+   "assumptions": [
+    "A7"
+   ],
+   "margin_input": "EV5",
+   "class": "infrastructure",
+   "units_label": "extra tickets"
+  },
+  {
+   "id": "P7",
+   "name": "Repeat Attendance",
+   "branch": [
+    "events"
+   ],
+   "hard_dependencies": [
+    "E2",
+    "E3"
+   ],
+   "supporting": [
+    "CD3",
+    "R3",
+    "CD4"
+   ],
+   "core": [
+    "CD3",
+    "R3"
+   ],
+   "required_inputs": [
+    "EV8",
+    "EV9",
+    "EV4",
+    "EV1"
+   ],
+   "population_input": "EV8",
+   "formula": "event_steady_points",
+   "period_label_key": "annual",
+   "period_label": "Annual",
+   "assumptions": [
+    "A8",
+    "A9"
+   ],
+   "margin_input": "EV5",
+   "class": "infrastructure",
+   "units_label": "extra tickets a year"
+  },
+  {
+   "id": "P8",
+   "name": "Attendee Re-engagement",
+   "branch": [
+    "events"
+   ],
+   "hard_dependencies": [
+    "E2",
+    "E3"
+   ],
+   "supporting": [
+    "RA3",
+    "RA2"
+   ],
+   "core": [
+    "RA3"
+   ],
+   "required_inputs": [
+    "EV10",
+    "EV4",
+    "EV1"
+   ],
+   "population_input": "EV10",
+   "formula": "event_one_time",
+   "period_label_key": "one_time_first_12_months",
+   "period_label": "One-time, first 12 months",
+   "assumptions": [
+    "A10"
+   ],
+   "margin_input": "EV5",
+   "class": "infrastructure",
+   "units_label": "returning attendees"
+  },
+  {
+   "id": "P9",
+   "name": "Registration Recovery",
+   "branch": [
+    "events"
+   ],
+   "hard_dependencies": [
+    "FD2",
+    "E1"
+   ],
+   "supporting": [
+    "C2"
+   ],
+   "core": [
+    "C2"
+   ],
+   "required_inputs": [
+    "EV7",
+    "EV4",
+    "EV1"
+   ],
+   "population_input": "EV7",
+   "formula": "event_recovery",
+   "period_label_key": "annual_proxy",
+   "period_label": "Annual (proxy)",
+   "assumptions": [
+    "A11"
+   ],
+   "margin_input": "EV5",
+   "class": "infrastructure",
+   "units_label": "recovered registrations a year"
+  },
+  {
+   "id": "P10",
+   "name": "Recurring Revenue",
+   "branch": [
+    "ecommerce",
+    "events"
+   ],
+   "hard_dependencies": [],
+   "supporting": [
+    "R5",
+    "R4"
+   ],
+   "core": [],
+   "required_inputs": [],
+   "population_input": null,
+   "formula": "not_modeled",
+   "period_label_key": "not_modeled",
+   "period_label": "Not modeled",
+   "assumptions": [],
+   "margin_input": null,
+   "class": "strategic",
+   "units_label": null
+  }
+ ]
+}
