@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<!--
+  HOW A STOP-OUT GETS MADE
+  A presenter-paced story for the webinar "The Students Who Almost Came Back".
+  One file. Works offline. Makes no network requests and stores nothing.
+
+  KEYBOARD
+    Right arrow / Space   Next beat          (Page Down works too, for clickers)
+    Left arrow            Previous beat      (Page Up works too)
+    0 to 8                Jump to that scene
+    T                     Switch campus type in Scene 2 (college-led / central team)
+    H                     Hide or show the caption bar
+    I                     Hide or show the progress indicator
+    C                     Compact mode (phone and map only)
+    S                     Settings panel (Escape also closes it)
+    R                     Restart from Scene 0
+
+  URL PARAMETERS (combine with &)
+    ?scene=0..8                 Start at that scene
+    ?campus=central|college     Campus type for Scene 2
+    ?mode=compact               Phone and map only, readable at 960x540
+    ?autoplay=1                 Advance on a timer: about 4 seconds a beat, longer for long beats
+    ?record=1                   Autoplay the whole story with all controls and indicators hidden
+
+  CONTROL FROM A SLIDE DECK (the page inside an iframe)
+    frame.contentWindow.postMessage("next", "*")      also: "prev", "reset"
+    frame.contentWindow.postMessage({ command: "goto", value: 5 }, "*")
+    frame.contentWindow.postMessage({ command: "setCampus", value: "central" }, "*")
+
+  CHANGING THE NUMBERS
+    Edit the parameter block at the top of the script, just below the styles.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<link rel="icon" href="data:,">
+<title>How a Stop-Out Gets Made</title>
+<style>
+:root{--green:#1a4220;--gold:#d4a72c;--navy:#101a33;--cream:#f6f3e8;--red:#a8402b;--line:#d8d2be;--grey:#5b6170;--pale:#e9e5d6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--cream);color:var(--navy);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+[hidden]{display:none!important}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-variant-numeric:tabular-nums}
+#stage>*{position:absolute}
+/* clock */
+#top{left:40px;top:14px;width:1840px;height:118px}
+#day{position:absolute;left:0;top:4px;font-size:88px;line-height:1;font-weight:800;letter-spacing:-2px;white-space:nowrap}
+#tl{position:absolute;left:372px;right:12px;top:50px;height:20px;border-radius:10px;background:var(--line)}
+#fill{height:100%;border-radius:10px;background:var(--green);width:0}
+#tl .tick{position:absolute;top:28px;transform:translateX(-50%);font-size:22px;font-weight:600;color:var(--grey);white-space:nowrap}
+#tl .tick:before{content:"";position:absolute;left:50%;top:-30px;width:3px;height:24px;margin-left:-1px;background:var(--navy);opacity:.35}
+#tl .tick.first{transform:none}#tl .tick.first:before{left:1px}
+#dl{position:absolute;right:-5px;top:-14px;width:10px;height:48px;border-radius:4px;background:var(--navy)}
+#dlab{position:absolute;right:-4px;top:-48px;font-size:24px;font-weight:700;white-space:nowrap}
+#dday{position:absolute;right:-4px;top:28px;font-size:22px;font-weight:700}
+#tl.late #fill,#tl.late #dl{background:var(--red)}#tl.late #dlab,#tl.late #dday{color:var(--red)}
+#finish{position:absolute;top:-52px;transform:translateX(-50%);font-size:24px;font-weight:700;color:var(--green);white-space:nowrap}
+#finish:after{content:"";position:absolute;left:50%;top:36px;width:6px;height:36px;margin-left:-3px;border-radius:3px;background:var(--gold)}
+#title{left:640px;top:140px;width:1240px;font-size:32px;font-weight:700;color:var(--green)}
+/* phone: sizes in em, so compact mode only changes the base size */
+#phone{left:60px;top:146px;width:520px;height:796px;font-size:22px;background:#fff;border:.5em solid var(--navy);border-radius:2.4em;overflow:hidden;display:flex;flex-direction:column}
+#pbar{display:flex;justify-content:space-between;align-items:center;font-size:1em;font-weight:700;padding:.55em 1.3em .5em;border-bottom:2px solid var(--pale)}
+#msgs{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:.5em;padding:.6em .8em;background:#f3f4f1}
+.m{max-width:88%;border-radius:.9em;padding:.45em .75em .5em;line-height:1.24;flex:none}
+.m small{display:block;font-size:.84em;font-weight:600;opacity:.95;margin-bottom:.08em}
+.m.me{align-self:flex-end;background:var(--navy);color:#fff}
+.m.in{align-self:flex-start;background:#fff;border:2px solid var(--line)}
+.m.good{align-self:flex-start;background:#e4eee0;border:2px solid var(--green)}
+.m.ad{align-self:stretch;max-width:none;padding:0;overflow:hidden;background:#fff;border:2px solid var(--gold);text-align:center}
+.m.ad small{background:var(--pale);margin:0;padding:.25em .7em;text-align:left}
+.m.ad b{display:block;background:var(--gold);font-size:1.35em;line-height:1.12;padding:.35em .4em}
+.m.ad i{display:inline-block;font-style:normal;font-weight:700;background:var(--navy);color:#fff;border-radius:.4em;padding:.18em .8em;margin:.4em}
+#track{border-top:3px solid var(--pale);padding:.45em 1em .6em}
+#track h3{font-size:1em;margin-bottom:.15em}
+.st{display:flex;align-items:center;gap:.55em;padding:.17em 0;font-weight:600;color:var(--grey)}
+.st u{flex:none;width:1.45em;height:1.45em;border-radius:50%;border:.12em solid #8d919b;text-decoration:none;display:grid;place-items:center;font-size:.95em;line-height:1}
+.st em{margin-left:auto;font-style:normal;font-weight:600;white-space:nowrap}
+.st.done{color:var(--navy)}.st.done u{background:var(--green);border-color:var(--green);color:#fff}
+.st.stuck u{border-style:dashed}
+#ago{margin-top:.25em;font-weight:700;color:var(--grey)}
+#off{position:absolute;inset:0;background:rgba(84,88,98,.93);color:#fff;display:grid;place-items:center;text-align:center;font-size:2em;font-weight:700;line-height:1.25;padding:1em}
+/* map */
+#map{left:640px;top:190px;width:1250px;height:740px}
+#map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#map>div{position:absolute}
+.card{transform:translate(-50%,-50%);background:#fff;border:3px solid var(--navy);border-radius:.7em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:25px;padding:.2em .3em}
+.card svg{position:static!important;width:1.7em!important;height:1.7em!important;margin-bottom:.12em}
+.card b{line-height:1.1;font-weight:700}
+.card span{font-size:.76em;color:var(--grey);line-height:1.15;margin-top:.2em;font-weight:500}
+.card.dim{border-color:#b9b6aa;background:#f3f0e5}.card.dim>*{opacity:.42}
+.card.hot{box-shadow:0 0 0 6px rgba(212,167,44,.55)}
+.card.person{border-style:dashed;background:#fdf8e6}
+.bs{display:flex;flex-direction:column;gap:.4em;font-size:20px}
+.b{background:#fff;border:2.5px solid var(--red);color:#87301f;border-radius:.6em;padding:.28em .5em;font-weight:700;line-height:1.18;width:fit-content;text-align:center}
+.b.ok{border-color:var(--green);color:var(--green)}
+.b.doc{border-color:var(--navy);color:var(--navy);width:100%;padding:.18em .4em;font-weight:600}
+.b.pin{white-space:nowrap}
+#folder{width:0;height:0;z-index:5}
+#folder .f{position:absolute;left:-42px;top:-34px;width:84px;height:68px}
+#folder .n{position:absolute;left:0;top:19px;width:84px;text-align:center;font-size:19px;font-weight:800;color:var(--navy)}
+#note{position:absolute;background:#ffe98a;color:var(--navy);width:108px;padding:6px 4px;text-align:center;font-size:19px;font-weight:600;line-height:1.05;box-shadow:0 3px 8px rgba(16,26,51,.28);transform:rotate(-2deg)}
+#note b{display:block;font-size:26px;white-space:nowrap}
+#splash{left:640px;top:190px;width:1250px;height:740px;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:8}
+#splash p{font-size:44px;font-weight:600;color:var(--grey)}#splash h2{font-size:104px;line-height:1.05;color:var(--green);letter-spacing:-2px}
+#bigstamp{left:640px;top:190px;width:1250px;height:740px;display:grid;place-items:center}
+#bigstamp .wrap{position:relative;width:520px;height:420px}
+#bigstamp svg{width:100%;height:100%}
+#bigstamp .jn{position:absolute;left:0;right:0;top:110px;text-align:center;font-size:56px;font-weight:800}
+#bigstamp .s{position:absolute;left:-60px;right:-60px;top:196px;text-align:center}
+#bigstamp .s span{display:inline-block;font-size:108px;line-height:1;font-weight:800;color:var(--red);border:10px solid var(--red);border-radius:18px;padding:14px 32px;background:rgba(255,255,255,.93);transform:rotate(-7deg);white-space:nowrap}
+/* campus switch */
+#sw{right:30px;top:134px;display:flex;align-items:center;gap:14px;font-size:21px;font-weight:600;z-index:9}
+#sw span{display:flex;border:2px solid var(--green);border-radius:22px;overflow:hidden;background:#fff}
+#sw button{font:inherit;border:0;background:none;color:var(--green);padding:6px 16px;cursor:pointer}
+#sw button.on{background:var(--green);color:#fff}
+/* caption and indicator */
+#cap{left:0;width:1920px;top:950px;height:98px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:40px;font-weight:600;line-height:1.2;padding:0 50px;border-top:6px solid var(--gold)}
+#cap.long{font-size:32px}
+#ind{right:26px;bottom:5px;font-size:18px;font-weight:600;color:var(--grey)}
+/* full-screen scenes */
+#full{left:0;top:140px;width:1920px;height:806px}
+#grid{position:absolute;left:50px;top:4px;width:1180px;height:680px;display:grid;gap:12px}
+.ph{border:5px solid var(--navy);border-radius:16px;background:#e4eee0;display:grid;place-items:center;align-content:center;font-weight:800;color:var(--green);position:relative;overflow:hidden;min-height:0;min-width:0}
+.ph div{position:absolute;inset:0;background:#83868f;color:#fff;display:grid;place-items:center;align-content:center;text-align:center}
+.ph.j{border-color:var(--gold)}
+#groups{position:absolute;left:1280px;top:0;width:590px}
+#groups h3{font-size:32px;margin-bottom:14px}
+.g{display:flex;align-items:center;gap:20px;background:#fff;border:3px solid var(--red);border-radius:16px;padding:16px 24px;margin-bottom:16px;font-size:32px;font-weight:700}
+.g b{margin-left:auto;font-size:60px;line-height:1;color:var(--red)}
+.g svg{width:58px;height:58px;flex:none}
+#tally{position:absolute;left:50px;right:50px;top:706px;text-align:center;font-size:64px;line-height:1.2;font-weight:800;color:var(--red);white-space:nowrap}
+#rewind{position:absolute;inset:0;background:var(--green);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:76px;font-weight:700;line-height:1.24}
+#rewind strong{color:#f2cf68;font-size:140px;line-height:1.2;letter-spacing:-3px}
+.side{position:absolute;top:0;width:890px;height:740px;background:#fff;border:6px solid;border-radius:26px;padding:26px 44px}
+.side h2{font-size:60px;line-height:1.1}
+.side .res{font-size:38px;font-weight:700;margin:6px 0 8px}
+.side .mini{font-size:32px}.side .st{padding:.14em 0}
+.side .num{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:66px;margin:12px 0 18px;border-top:3px solid var(--pale);padding-top:6px;white-space:nowrap}
+.side .ic{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:25px;font-weight:700;line-height:1.15}
+.side .ic svg{width:100px;height:62px;display:block;margin:0 auto 4px}
+#full.tall{top:50px;height:900px}#bottom{position:absolute;left:0;right:0;top:785px;text-align:center;font-size:58px;font-weight:800;color:var(--green)}
+/* settings */
+#set{left:410px;top:110px;width:1100px;background:#fff;border:4px solid var(--green);border-radius:22px;padding:30px 40px;box-shadow:0 20px 70px rgba(16,26,51,.35);z-index:20;font-size:23px}
+#set h2{font-size:34px;color:var(--green)}
+#set .c{display:grid;grid-template-columns:1fr 1fr;gap:0 50px}
+#set h4{font-size:24px;margin:18px 0 4px}
+#set label{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+#set input{width:130px;height:44px;font-family:inherit;font-size:24px;font-weight:600;text-align:right;padding:0 10px;border:2px solid #868b98;border-radius:8px;color:var(--navy)}
+#set p{min-height:58px;margin-top:14px;font-size:21px;color:var(--grey);line-height:1.35}
+#set .x{font:600 22px sans-serif;font-family:inherit;padding:10px 20px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);cursor:pointer;margin-right:10px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+/* compact: phone and map only, bigger type */
+.compact #top,.compact #title,.compact #cap,.compact #ind,.compact #set{display:none!important}
+.compact #phone{left:14px;top:14px;width:560px;height:1052px;font-size:27px}
+.compact #map,.compact #splash,.compact #bigstamp{left:596px;top:14px;width:1310px;height:1052px}
+.compact .card{font-size:33px}.compact .bs{font-size:27px}
+.compact #folder .f{transform:scale(1.25)}.compact #note{font-size:24px;width:128px}.compact #note b{font-size:33px}.compact .b.doc{font-size:23px;white-space:nowrap}
+.compact #sw{right:auto;left:606px;top:1010px;font-size:25px;gap:10px}
+.compact #full{top:30px;height:1040px}.compact #full.tall .in{top:30px!important}.compact #full .in{position:absolute;left:0;top:90px;width:1920px;height:806px}
+.record,.record *{cursor:none!important}.record #ind,.record #sw,.record #set{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top"><div id="day"></div><div id="tl"><div id="fill"></div><div id="ticks"></div><div id="dl"></div><div id="dlab">Registration and payment deadline</div><div id="dday"></div><div id="finish" hidden></div></div></div>
+  <div id="title"></div>
+  <div id="phone" aria-label="Jordan's phone"></div>
+  <div id="map" aria-label="Campus system map"></div>
+  <div id="bigstamp"></div>
+  <div id="splash"></div>
+  <div id="sw"><label>How does your campus review credits?</label><span><button data-c="central">Central team</button><button data-c="college">College-led</button></span></div>
+  <div id="full"></div>
+  <div id="cap" aria-live="polite"></div>
+  <div id="ind"></div>
+  <div id="set" role="dialog" aria-label="Settings" hidden></div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   PARAMETERS: the numbers you can safely change
+   Every number on screen comes from here. Save the file and reload.
+   The same values can be edited live with the S key (not saved).
+   ===================================================================== */
+const PARAMETERS = {
+  students: 40,              // returning students in the story (10 to 100)
+  netContribution: 3000,     // dollars of net contribution lost per stop-out
+  deadlineDay: 21,           // registration and payment deadline
+
+  /* NOT CONNECTED: how many students stall in each flow. They add up to the total (12). */
+  lostRecords: 2,
+  lostCredits: 5,
+  lostMoney: 3,
+  lostHandoff: 2,
+
+  /* CONNECTED: how many still stop out. */
+  lostConnected: 3,
+
+  /* NOT CONNECTED: the day each flow finally finishes. Flow 4 runs to the deadline. */
+  recordsEnds: 6,
+  creditsEnds: 14,
+  moneyEnds: 19,
+  campaignEmailDay: 7,       // day the "Register now" marketing email arrives
+
+  /* CONNECTED: the day each tracker step completes. */
+  transcriptsIn: 2,
+  creditsReviewed: 8,
+  aidReady: 10,
+  registeredAndPaid: 12,
+  reviewMessageDay: 4,       // day Jordan is told who has the review
+  alertAfterDays: 3          // a waiting approval alerts someone after this many days
+};
+const DEFAULT_CAMPUS = "college";   // Scene 2 starts as "college" or "central"
+const SEED = 2027;                  // only decides WHICH phones go grey, never how many
+/* ==================== END OF PARAMETERS ============================== */
+
+const P = Object.assign({}, PARAMETERS);
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const RECORD = q.get("record") === "1", AUTO = RECORD || q.get("autoplay") === "1";
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const ui = { campus: ["central", "college"].includes(q.get("campus")) ? q.get("campus") : DEFAULT_CAMPUS, compact: q.get("mode") === "compact", cap: true, ind: true };
+const FLOWS = ["Records in", "Credit decision", "Money", "Handoff"];
+const FLOW_TITLES = ["Records in", "The credit decision", "Money", "The handoff to the student"];
+const STEPS = ["Request received", "Transcripts in", "Credits reviewed", "Aid ready", "Registered and paid"];
+
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const lostBy = () => [P.lostRecords, P.lostCredits, P.lostMoney, P.lostHandoff];
+const lostNow = () => lostBy().reduce((a, b) => a + b, 0);
+const usd = n => "$" + n.toLocaleString("en-US"), loss = n => (n ? "−" : "") + usd(n * P.netContribution);
+const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
+const word = n => WORDS[n] || String(n), s = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+/* ---------- where things stand on the map (never changes between scenes) ---------- */
+const CARDS = {
+  C: [0, 0, "Incoming transcripts", "Transcript exchange and inbox"], D: [1, 0, "Document storage", "Document imaging"], B: [2, 0, "Recruiting and outreach", "CRM"],
+  G: [0, 1, "Messages to students", "Communication platform"], A: [1, 1, "Student records", "SIS (student information system)"], E: [2, 1, "Degree requirements", "Degree audit"],
+  F: [2, 2, "Financial aid", "Aid system"], X: [1, 2, "", ""]           // X = the people who decide on credits; shown only in the credit flow
+};
+const LINES = ["CD", "DA", "AB", "AE", "EF", "AG"];
+const geo = () => ui.compact ? { w: 1310, h: 1052, cw: 282, ch: 220, x: [150, 642, 1134], y: [134, 510, 886] } : { w: 1250, h: 740, cw: 258, ch: 152, x: [131, 625, 1119], y: [80, 366, 658] };
+const at = (k, g = geo()) => [g.x[CARDS[k][0]], g.y[CARDS[k][1]]];
+function ends(l) {                       // a line runs from card edge to card edge
+  const g = geo(), [x1, y1] = at(l[0]), [x2, y2] = at(l[1]), hw = g.cw / 2, hh = g.ch / 2;
+  if (y1 === y2) { const d = Math.sign(x2 - x1); return [x1 + d * hw, y1, x2 - d * hw, y2]; }
+  if (x1 === x2) { const d = Math.sign(y2 - y1); return [x1, y1 + d * hh, x2, y2 - d * hh]; }
+  return [x1 + hw - 14, y1 - hh, x2 - hw + 14, y2 + hh];
+}
+const mid = l => { const e = ends(l); return [(e[0] + e[2]) / 2, (e[1] + e[3]) / 2]; };
+/* folder stops: a card letter, a line ("CD" = stuck halfway), or a named spot */
+function spot(k) {
+  const g = geo();
+  if (k === "in") return [g.x[2], -90];
+  if (k === "inC") return [-60, g.y[0]];
+  if (k === "phone") return [-60, g.y[1]];
+  if (k === "desk") return [g.x[1] - g.cw / 2 - (ui.compact ? 62 : 50), g.y[2]];
+  if (k.length === 2) return mid(k);
+  const [x, y] = at(k); return [x + g.cw / 2 - 12, Math.min(y + g.ch / 2 + 6, g.h - 24)];   // resting on the card's lower right corner
+}
+
+/* ---------- small drawings ---------- */
+const I = (body) => `<svg viewBox="0 0 48 48" fill="none" stroke="#1a4220" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  A: I('<circle cx="24" cy="15" r="8"/><path d="M8 42c1-11 8-15 16-15s15 4 16 15z"/>'),
+  B: I('<path d="M7 20v9h7l18 9V11l-18 9zM38 19c3 3 3 8 0 11"/>'),
+  C: I('<path d="M6 27v14h36V27H31c0 4-3 7-7 7s-7-3-7-7zM24 5v17M16 15l8 8 8-8"/>'),
+  D: I('<rect x="8" y="6" width="32" height="36" rx="3"/><path d="M8 24h32M20 15h8M20 33h8"/>'),
+  E: I('<rect x="9" y="6" width="30" height="37" rx="3"/><path d="M15 17l3 3 5-6M28 17h5M15 31l3 3 5-6M28 31h5"/>'),
+  F: I('<circle cx="24" cy="24" r="18"/><path d="M30 17c-2-3-11-3-11 2 0 6 11 3 11 9 0 5-9 5-12 1M24 11v26"/>'),
+  G: I('<path d="M6 9h36v25H22l-9 8v-8H6zM15 18h18M15 25h11"/>'),
+  X: I('<circle cx="16" cy="16" r="6"/><circle cx="33" cy="16" r="6"/><path d="M4 40c0-9 5-13 12-13s12 4 12 13M29 28c8-2 15 3 15 12"/>')
+};
+const FOLDER = '<path d="M4 14q0-6 6-6h20l8 9h36q6 0 6 6v35q0 6-6 6H10q-6 0-6-6z" fill="#fff6d8" stroke="#d4a72c" stroke-width="6"/>';
+const PLUG = ok => ok ? '<svg viewBox="0 0 84 52"><path d="M4 26h76" stroke="#1a4220" stroke-width="7"/><circle cx="42" cy="26" r="17" fill="#1a4220"/><path d="M34 27l6 6 11-13" stroke="#fff" stroke-width="5" fill="none"/></svg>'
+  : '<svg viewBox="0 0 84 52"><path d="M3 26h22M59 26h22" stroke="#a8402b" stroke-width="7" stroke-dasharray="9 6"/><path d="M31 15l22 22M53 15L31 37" stroke="#a8402b" stroke-width="7"/></svg>';
+
+/* =====================================================================
+   THE STORY. One entry per beat. Times are milliseconds from the start of
+   the beat; "days" and "folder" are keyframes. Nothing here is random.
+   ===================================================================== */
+const T0 = 2300;                         // how long a flow's large title stays up
+function buildStory() {
+  const D = P.deadlineDay, college = ui.campus === "college", generic = "Campus news", L = lostNow(), kept = L - P.lostConnected;
+  const campaign = { at: 500, day: P.campaignEmailDay, ad: 1, from: "Campus Marketing", text: "🎉 Don't miss out!<br>Register for spring classes now.", cta: "Register now" };
+  return [
+  /* ---- Scene 0 ---- */
+  { scene: 0, title: "Jordan wants to come back", cap: "Jordan has credits from three schools. Let's follow the file.", days: [[0, 0]], dur: 4600,
+    msgs: [{ at: 500, day: 0, me: 1, text: "Hi. I want to come back and finish my degree. Which of my credits would count?" },
+           { at: 2100, day: 0, from: "Automatic reply", text: "Thanks for reaching out! A team member will be in touch soon." }],
+    track: [[0, 0, 2100]], lit: "", late: "B", lateAt: 3000, folder: [[3000, "in"], [4300, "B"]] },
+
+  /* ---- Scene 1: records in ---- */
+  { scene: 1, flow: 1, cap: "Three transcripts, three formats.", days: [[0, 0], [T0 + 1200, 0], [T0 + 2600, 1]], dur: T0 + 2800, lit: "CDA", broken: ["CD", "DA"],
+    folder: [[0, "B"], [T0, "B"], [T0 + 1100, "C"]],
+    docs: [[T0 + 900, "⚡ Electronic"], [T0 + 1500, "📎 Emailed PDF"], [T0 + 2100, "🖨️ Paper scan"]] },
+  { scene: 1, flow: 1, cap: "Each one is downloaded, checked and retyped by hand.", days: [[0, 1], [900, 1], [6200, P.recordsEnds - 1]], dur: 6400, lit: "CDA", broken: ["CD", "DA"],
+    docs: [[0, "⚡ Electronic"], [0, "📎 Emailed PDF"], [0, "🖨️ Paper scan"]],
+    folder: [[0, "C"], [900, "CD"], [2700, "CD"], [3300, "D"], [3500, "D"], [4100, "DA"]], note: [900, 1],
+    badges: [["CD", [[900, "📄 PDF downloaded"]]], ["DA", [[4100, "🔍 Checked by hand for authenticity"], [4900, "⌨️ Retyped into student records"]]]] },
+  { scene: 1, flow: 1, cap: "Recruiting doesn't know they arrived, so Jordan doesn't either.", days: [[0, P.recordsEnds - 1], [1500, P.recordsEnds]], dur: 2600, lit: "AB", broken: ["AB"],
+    folder: [[0, "DA"], [900, "A"]], badges: [["AB", [[1400, "🔕 Nobody is told"]]]] },
+
+  /* ---- Scene 2: the credit decision ---- */
+  { scene: 2, flow: 2, cap: "No saved rule for most of Jordan's courses. A person checks each one.", days: [[0, P.recordsEnds]], dur: T0 + 2600, lit: "AE", broken: ["AE"], person: T0 + 1600,
+    folder: [[0, "A"], [T0, "A"], [T0 + 900, "AE"]], badges: [["AE", [[T0 + 900, "❓ No saved rule"]]]] },
+  { scene: 2, flow: 2, cap: college ? "The department's approval is an email in someone's inbox." : "Every one of those courses waits at one desk, in one inbox.",
+    days: [[0, P.recordsEnds], [1600, P.recordsEnds], [2800, P.campaignEmailDay]], dur: 3200, lit: "AE", broken: ["AE", "AX"], person: 0,
+    folder: [[0, "AE"], [500, "A"], [700, "A"], [1700, "desk"]], note: [1700, P.recordsEnds],
+    badges: [["AE", [[0, "❓ No saved rule"]]], ["AX", [[900, college ? "✉️ Sent to the department by email" : "✉️ Sent to the transfer team by email"], [1900, "⏳ Waiting in someone's inbox"]]]] },
+  { scene: 2, flow: 2, cap: "Meanwhile, Jordan gets told to register now.", days: [[0, P.campaignEmailDay], [2400, P.campaignEmailDay], [7600, P.creditsEnds]], dur: 7900, lit: "AEG", broken: ["AE", "AX"], person: 0, send: 200,
+    msgs: [campaign], folder: college ? [[0, "desk"], [3600, "desk"], [4700, "A"], [5400, "A"], [6500, "desk"]] : [[0, "desk"]], note: [0, P.recordsEnds],
+    back: college ? 3500 : null,
+    badges: [["AX", [[0, college ? "✉️ Sent to the department by email" : "✉️ Sent to the transfer team by email"], [0, "⏳ Waiting in someone's inbox"]]]] },
+
+  /* ---- Scene 3: money ---- */
+  { scene: 3, flow: 3, cap: "Aid can't start until the degree plan is posted, and no one tells them when it is.", dur: T0 + 4200, lit: "EF", broken: ["EF"],
+    days: [[0, P.creditsEnds], [T0 + 1800, P.creditsEnds], [T0 + 4000, Math.max(P.creditsEnds, P.moneyEnds - 2)]],
+    folder: [[0, "desk"], [T0 - 900, "E"], [T0 + 500, "E"], [T0 + 1400, "EF"]], note: [T0 + 1500, P.creditsEnds], badges: [["EF", [[T0 + 1500, "⏳ Waiting for someone to say the plan is ready"]]]] },
+  { scene: 3, flow: 3, cap: "There's a hold on Jordan's record. Jordan has no idea.", days: [[0, Math.max(P.creditsEnds, P.moneyEnds - 2)], [1200, Math.max(P.creditsEnds, P.moneyEnds - 2)], [2800, P.moneyEnds]], dur: 3000, lit: "AEF", broken: ["EF"],
+    folder: [[0, "EF"]], note: [0, P.creditsEnds], flag: [400, "🚩 Old balance hold", 0], badges: [["EF", [[0, "⏳ Waiting for someone to say the plan is ready"]]]] },
+
+  /* ---- Scene 4: handoff ---- */
+  { scene: 4, flow: 4, cap: "Every message Jordan got was generic.", days: [[0, P.moneyEnds]], dur: T0 + 5000, lit: "AG", broken: ["AG"], send: T0 + 1900,
+    folder: [[0, "EF"], [T0 - 900, "A"], [T0 + 300, "A"], [T0 + 1200, "AG"]], flag: [0, "🚩 Old balance hold", 0], badges: [["AG", [[T0 + 1200, "🚫 No connection. Messages are generic."]]]],
+    msgs: [{ at: T0 + 2000, day: P.moneyEnds, from: generic, text: "Spirit Week starts Monday! 📣" }, { at: T0 + 3000, day: P.moneyEnds, from: generic, text: "Thinking about college? Apply today!" }, { at: T0 + 4000, day: P.moneyEnds, from: generic, text: "Time is running out. Register now!" }] },
+  { scene: 4, flow: 4, cap: `Day ${D}. Registration closes.`, days: [[0, P.moneyEnds], [700, P.moneyEnds], [3000, D]], dur: 3400, lit: "AG", broken: ["AG"], folder: [[0, "AG"]], note: [500, P.moneyEnds],
+    flag: [0, "🚩 Old balance hold", 0], badges: [["AG", [[0, "🚫 No connection. Messages are generic."]]]] },
+
+  /* ---- Scene 5: the stop-out ---- */
+  { scene: 5, title: "Jordan is now a stop-out", cap: "Jordan still wanted to finish. The systems never passed the file along.", days: [[0, D]], dur: 2600, lit: "", off: 400, stamp: 1300 },
+  { scene: 5, full: "grid", cap: `Four broken connections. ${word(L)} ${L === 1 ? "student" : "students"}. One term.`, days: [[0, D]], dur: 7600 },
+
+  /* ---- Scene 6: rewind ---- */
+  { scene: 6, full: "rewind", cap: "Let's run the same 21 days again.".replace("21", D), days: [[0, D], [900, D], [3700, 0]], dur: 4000 },
+
+  /* ---- Scene 7: connected ---- */
+  { scene: 7, flow: 1, ok: 1, title: "Connected · Flow 1 of 4: Records in", days: [[0, 0], [600, 0], [3200, P.transcriptsIn]], dur: 4200, lit: "CDAB", hot: ["CD", "DA", "AB"],
+    cap: "Transcripts arrive electronically and attach to Jordan's record. PDFs are read automatically, and staff only confirm. Recruiting is told the moment they land.",
+    folder: [[0, "inC"], [600, "C"], [1500, "D"], [1700, "D"], [2600, "A"]], badges: [["CD", [[900, "⚙️ PDFs auto-read"]]], ["DA", [[1900, "✓ Staff confirm, no retyping"]]], ["AB", [[2700, "🔔 Recruiting is told"]]]],
+    msgs: [{ at: 3300, day: P.transcriptsIn, ok: 1, from: "Your college", text: "We have 2 of your 3 transcripts. We're requesting the third." }], track: [[1, P.transcriptsIn, 3300]] },
+  { scene: 7, flow: 2, ok: 1, title: "Connected · Flow 2 of 4: The credit decision", days: [[0, P.transcriptsIn], [400, P.transcriptsIn], [1800, P.reviewMessageDay], [3600, P.reviewMessageDay], [5600, P.creditsReviewed]], dur: 6200, lit: "AEG", hot: ["AE", "AX"], person: 0,
+    cap: `Known equivalencies apply automatically. Only the exceptions go to a person, with an owner and a due date. The department approves through a form, and if it sits for ${s(P.alertAfterDays, "day")}, someone is alerted.`,
+    folder: [[0, "A"], [900, "A"], [1900, "desk"], [4400, "desk"], [5000, "A"], [5100, "A"], [5700, "E"]], pause: 700,
+    badges: [["AE", [[500, "⚙️ Known courses apply"]]], ["AX", [[1800, `👤 Owner: Transfer team<br>Due Day ${P.creditsReviewed}`], [2600, `🔔 Alert after ${s(P.alertAfterDays, "day")}`]]]],
+    msgs: [{ at: 1900, day: P.reviewMessageDay, ok: 1, from: "Your college", text: `Your third transcript is in. Your credit review is with the transfer team. Decision by Day ${P.creditsReviewed}.` },
+           { at: 5700, day: P.creditsReviewed, ok: 1, from: "Your college", text: "Credits reviewed. Here's your degree plan." }], track: [[2, P.creditsReviewed, 5700]] },
+  { scene: 7, flow: 3, ok: 1, title: "Connected · Flow 3 of 4: Money", days: [[0, P.creditsReviewed], [400, P.creditsReviewed], [2400, P.aidReady]], dur: 3400, lit: "AEF", hot: ["EF"], cap: "Posting the degree plan tells Financial Aid to start. Holds show up for the student, with how to clear them.",
+    folder: [[0, "E"], [500, "E"], [1700, "F"]], flag: [1900, "🚩 Hold shown to Jordan", 1], pause: 0, badges: [["EF", [[600, "🔔 Plan posted, aid starts"]]]],
+    msgs: [{ at: 2500, day: P.aidReady, ok: 1, from: "Your college", text: "Your aid offer is ready. One hold to clear: here's how." }], track: [[3, P.aidReady, 2500]] },
+  { scene: 7, flow: 4, ok: 1, title: "Connected · Flow 4 of 4: The handoff to the student", days: [[0, P.aidReady], [400, P.aidReady], [2600, P.registeredAndPaid]], dur: 3600, lit: "AG", hot: ["AG"], cap: "Every status change sends the right message, automatically.", send: 1900, finish: 2700,
+    folder: [[0, "F"], [1100, "A"]], flag: [500, "✓ Hold cleared", 1], badges: [["AG", [[1300, "⚡ Sent automatically"]]]],
+    msgs: [{ at: 2700, day: P.registeredAndPaid, ok: 1, from: "Your college", text: "You're registered and paid. See you in January." }], track: [[4, P.registeredAndPaid, 2700]] },
+
+  /* ---- Scene 8 ---- */
+  { scene: 8, full: "compare", cap: "Connect the systems, and the same people bring the student back in time.", days: [[0, D]], dur: 2600, noclock: 1 }
+  ];
+}
+
+/* ---------- moving through the story ---------- */
+let story, now = 0, t0 = 0, frozen = null, fades = [], lastFrame = 0;
+function build(keepTime) {
+  story = buildStory(); const b = story[now];
+  fades = []; const f = (time, html, cls, style) => `<div data-at="${time}" class="${cls || ""}" style="${style || ""}">${html}</div>`;
+  const map = !b.full;
+  $("phone").hidden = $("map").hidden = !map; $("full").hidden = map;
+  $("title").textContent = map ? (b.title || `Flow ${b.flow} of 4: ${FLOW_TITLES[b.flow - 1]}`) : ""; $("title").hidden = !map;
+  $("top").hidden = !!b.noclock; $("full").classList.toggle("tall", !!b.noclock);
+  $("ticks").innerHTML = [0, 7, 14, 21, 28, 35, 42].filter(d => d < P.deadlineDay - 1).map(d => `<div class="tick${d ? "" : " first"}" style="left:${d / P.deadlineDay * 100}%">Day ${d}</div>`).join("");
+  $("dday").textContent = "Day " + P.deadlineDay;
+  $("finish").hidden = b.finish === undefined; $("finish").dataset.at = b.finish || 0; $("finish").textContent = "✓ Jordan registered"; $("finish").style.left = Math.min(74, P.registeredAndPaid / P.deadlineDay * 100) + "%";
+  $("splash").hidden = !(map && b.flow && !b.ok && (now === 0 || story[now - 1].scene !== b.scene));
+  if (!$("splash").hidden) $("splash").innerHTML = `<p>Flow ${b.flow} of 4</p><h2>${FLOW_TITLES[b.flow - 1]}</h2>`;
+  $("bigstamp").hidden = b.stamp === undefined;
+  if (b.stamp !== undefined) $("bigstamp").innerHTML = `<div class="wrap"><svg viewBox="0 0 84 68">${FOLDER.replace('stroke-width="6"', 'stroke-width="3"')}</svg><div class="jn">Jordan</div><div class="s" data-at="${b.stamp}" data-pop="1"><span>STOP-OUT</span></div></div>`;
+  $("cap").textContent = b.cap; $("cap").classList.toggle("long", b.cap.length > 88); $("cap").hidden = !ui.cap;
+  $("sw").hidden = b.scene !== 2; document.querySelectorAll("#sw button").forEach(e => e.classList.toggle("on", e.dataset.c === ui.campus));
+  const inScene = story.filter(x => x.scene === b.scene); $("ind").textContent = `Scene ${b.scene} of 8 · beat ${inScene.indexOf(b) + 1} of ${inScene.length}`; $("ind").hidden = !ui.ind;
+  if (map) { buildPhone(b, f); buildMap(b, f); } else $("full").innerHTML = `<div class="in">${FULL[b.full](f)}</div>`;
+  document.querySelectorAll("#stage [data-at]").forEach(e => fades.push([e, +e.dataset.at, e.dataset.pop, e.dataset.until]));
+  if (!keepTime) t0 = performance.now();
+  render();
+}
+/* everything earlier in the same half of the story is already on the phone */
+function history(b) {
+  const from = b.ok ? story.findIndex(x => x.ok) : 0, out = { msgs: [], track: [] };
+  if (b.ok) { out.msgs.push(Object.assign({}, story[0].msgs[0], { at: 0 })); out.track.push([0, 0, 0]); }
+  for (let i = from; i <= now; i++) { const old = i < now, x = story[i]; (x.msgs || []).forEach(m => out.msgs.push(old ? Object.assign({}, m, { at: 0 }) : m)); (x.track || []).forEach(k => out.track.push(old ? [k[0], k[1], 0] : k)); }
+  return out;
+}
+const stepRow = (i, day, stuck) => `<div class="st ${day !== null ? "done" : stuck ? "stuck" : ""}"><u>${day !== null ? "✓" : stuck ? "…" : ""}</u>${STEPS[i]}<em>${day !== null ? "Day " + day : stuck || ""}</em></div>`;
+function buildPhone(b, f) {
+  const h = history(b);
+  $("phone").innerHTML = `<div id="pbar"><span>Jordan's phone</span><span id="pday"></span></div><div id="msgs"></div><div id="track"><h3>My return to college</h3><div id="steps"></div><div id="ago"></div></div>` + (b.off !== undefined ? `<div id="off" data-at="${b.off}">📵<br>Stopped responding</div>` : "");
+  $("phone")._h = h; $("phone")._key = "";
+}
+const msgHTML = m => m.ad ? `<div class="m ad" data-m="${m.at}"><small>${m.from} · Day ${m.day}</small><b>${m.text}</b><i>${m.cta}</i></div>`
+  : `<div class="m ${m.me ? "me" : m.ok ? "good" : "in"}" data-m="${m.at}"><small>${m.me ? "Jordan" : m.from} · Day ${m.day}</small>${m.text}</div>`;
+
+function buildMap(b, f) {
+  const g = geo(), hot = b.hot || [], lines = LINES.concat((b.broken || []).includes("AX") || hot.includes("AX") ? ["AX"] : []);
+  let svg = "", html = "";
+  for (const l of lines) {
+    const e = ends(l), p = `M${e[0]} ${e[1]}L${e[2]} ${e[3]}`, br = (b.broken || []).includes(l);
+    if (b.ok) { svg += `<path d="${p}" stroke="#1a4220" stroke-width="${hot.includes(l) ? 9 : 6}"/>`; for (const k of [0, 1]) svg += `<circle data-dot="${e.join()},${k}" r="${hot.includes(l) ? 11 : 8}" fill="#d4a72c" stroke="#1a4220" stroke-width="3"/>`; }
+    else if (br) svg += `<path class="br" d="${p}" stroke="#a8402b" stroke-width="7" stroke-dasharray="16 13"/>`;
+    else svg += `<path d="${p}" stroke="#c4c0b2" stroke-width="4" stroke-dasharray="8 10"/>`;
+  }
+  if (b.send !== undefined) { const [x, y] = at("G"), tip = ui.compact ? -18 : -46; svg += `<g data-at="${b.send}"><path d="M${x - g.cw / 2 - 4} ${y}H${tip + 12}" stroke="${b.ok ? "#1a4220" : "#5b6170"}" stroke-width="7"/><path d="M${tip + 18} ${y - 15}L${tip} ${y}L${tip + 18} ${y + 15}" fill="none" stroke="${b.ok ? "#1a4220" : "#5b6170"}" stroke-width="7"/></g>`; }
+  if (b.back != null) {
+    const x = g.x[1] + g.cw / 2, y1 = g.y[2], y2 = g.y[1] + g.ch * 0.3, o = ui.compact ? 120 : 110;
+    svg += `<g data-at="${b.back}"><path d="M${x + 4} ${y1}C${x + o} ${y1} ${x + o} ${y2} ${x + 14} ${y2}" fill="none" stroke="#a8402b" stroke-width="8"/><path d="M${x + 34} ${y2 - 18}L${x + 10} ${y2}L${x + 34} ${y2 + 18}" fill="none" stroke="#a8402b" stroke-width="8"/></g>`;
+    html += f(b.back, `<div class="b">↩️ Sent back: missing document</div>`, "bs", `left:${x + o * 0.62}px;top:${(g.y[1] + g.y[2]) / 2}px;width:${ui.compact ? 220 : 210}px;transform:translateY(-50%)`);
+  }
+  for (const k in CARDS) {
+    if (k === "X" && b.person === undefined) continue;
+    const [x, y] = at(k), lit = b.ok || b.lit.includes(k) || k === "X" || b.late === k;
+    const isHot = b.ok && b.lit.includes(k), n = k === "X" ? (ui.campus === "college" ? ["Department", b.ok ? "Approves on a form" : "Decides by email"] : ["Transfer credit team", b.ok ? "Exceptions only" : "One shared desk"]) : CARDS[k].slice(2);
+    html += `<div class="card${lit ? "" : " dim"}${isHot ? " hot" : ""}${k === "X" ? " person" : ""}"${k === "X" ? ` data-at="${b.person}" data-card="1"` : ""} style="left:${x}px;top:${y}px;width:${g.cw}px;height:${g.ch}px">${ICON[k]}<b>${n[0]}</b><span>${n[1]}</span></div>`;
+  }
+  if (b.docs) html += `<div class="bs" style="left:${g.x[0] - g.cw / 2}px;top:${g.y[0] + g.ch / 2 + 8}px;width:${g.cw * (ui.compact ? 0.7 : 0.8)}px;gap:.22em">${b.docs.map(d => f(d[0], d[1], "b doc")).join("")}</div>`;
+  for (const [l, list] of b.badges || []) {
+    const [x, y] = mid(l), inner = list.map(d => f(d[0], d[1], "b" + (b.ok ? " ok" : ""))).join(""), c = ui.compact;
+    let st;
+    if (l === "AB") st = `left:${x}px;top:${y}px;transform:translate(-50%,-50%);width:max-content;max-width:${c ? 230 : 236}px`;
+    else if (l === "DA" || l === "AX" || l === "EF") st = `right:${g.w - x + (c ? 66 : 56)}px;top:${y}px;transform:translateY(-50%);align-items:flex-end;width:${c ? 340 : 268}px`;
+    else st = `left:${x}px;top:${y - (c ? 54 : 44)}px;transform:translate(-50%,-100%);align-items:center;width:${g.x[1] - g.x[0] - g.cw - 4}px`;
+    html += `<div class="bs" style="${st}">${inner}</div>`;
+  }
+  if (b.flag) html += `<div class="bs" style="left:${g.x[1]}px;top:${g.y[1] - g.ch / 2 - 2}px;transform:translate(-50%,-50%)">${f(b.flag[0], b.flag[1], "b pin" + (b.flag[2] ? " ok" : ""))}</div>`;
+  if (b.pause !== undefined) html += `<div class="bs" style="left:${g.x[0]}px;top:${g.y[1] - g.ch / 2 - 2}px;transform:translate(-50%,-50%)">${f(b.pause, "⏸ Campaigns paused", "b ok pin")}</div>`;
+  if (b.folder) html += `<div id="folder"><div class="f"><svg viewBox="0 0 84 68" style="position:absolute">${FOLDER}</svg><div class="n">Jordan</div></div>${b.note ? `<div id="note"></div>` : ""}</div>`;
+  $("map").innerHTML = `<svg fill="none" stroke-linecap="round">${svg}</svg>` + html;
+}
+
+/* ---------- full-screen scenes ---------- */
+const FULL = {
+  grid(f) {
+    const n = P.students, rnd = mulberry32(SEED), order = [...Array(n).keys()].slice(1);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const who = {}; let used = 0; const by = lostBy();
+    /* Jordan is phone 0 and stalled at the last flow that lost anyone */
+    const jf = by.map((v, i) => v ? i : -1).reduce((a, b) => Math.max(a, b), -1); if (jf >= 0) who[0] = [jf, by[jf] - 1];
+    by.forEach((v, i) => { for (let k = 0; k < v - (i === jf ? 1 : 0); k++) who[order[used++]] = [i, k]; });
+    const cols = n <= 40 ? 10 : n <= 60 ? 12 : 16, rows = Math.ceil(n / cols), sz = Math.min(38, 680 / rows / 4), st = i => 1500 + i * 1300;
+    const cells = [...Array(n).keys()].map(i => `<div class="ph${i ? "" : " j"}" style="font-size:${sz}px"><span>✓</span><small style="font-size:18px">Enrolled</small>${who[i] ? `<div data-at="${st(who[i][0]) + who[i][1] * 110}">✕<small style="font-size:${Math.max(18, sz * 0.55)}px">Flow ${who[i][0] + 1}</small></div>` : ""}</div>`).join("");
+    return `<div id="grid" data-zoom="1" style="grid-template-columns:repeat(${cols},1fr);grid-auto-rows:1fr">${cells}</div><div id="groups"><h3>Where they stalled</h3>${by.map((v, i) => `<div class="g" data-at="${st(i)}">${PLUG(false)}<span>Flow ${i + 1}: ${FLOWS[i]}</span><b>${v}</b></div>`).join("")}</div><div id="tally"></div>`;
+  },
+  rewind: () => `<div id="rewind"><div style="font-size:64px;margin-bottom:10px">⏪</div>Same Jordan. Same staff.<br>Same credit policy.<strong>Connected.</strong></div>`,
+  compare(f) {
+    const L = lostNow(), C = P.lostConnected, days = [0, P.transcriptsIn, P.creditsReviewed, P.aidReady, P.registeredAndPaid], kept = L - C;
+    const side = (ok, x, title, res, rows, n) => `<div class="side" data-at="${ok ? 900 : 200}" style="left:${x}px;border-color:${ok ? "var(--green)" : "var(--red)"};"><h2 style="color:${ok ? "var(--green)" : "var(--red)"}">${ok ? "✓" : "✕"} ${title}</h2><div class="res">${res}</div><div class="mini">${rows}</div><div class="num" style="color:var(--red)"><span>${n} of ${P.students} lost</span><span>${loss(n)}</span></div><div class="ic">${FLOWS.map(w => `<div>${PLUG(ok)}${w}<br><span style="color:${ok ? "var(--green)" : "var(--red)"}">${ok ? "Connected" : "Broken"}</span></div>`).join("")}</div></div>`;
+    return side(false, 50, "Not connected", `Day ${P.deadlineDay}: stopped responding`, STEPS.map((_, i) => stepRow(i, i ? null : 0, i === 1 ? "No update" : "")).join(""), L)
+      + side(true, 980, "Connected", `Registered and paid by Day ${P.registeredAndPaid}`, STEPS.map((_, i) => stepRow(i, days[i], "")).join(""), C)
+      + `<div id="bottom" data-at="1800">${kept} more ${kept === 1 ? "student" : "students"}. About ${usd(kept * P.netContribution)} kept. Same staff, same policy.</div>`;
+  }
+};
+
+/* ---------- drawing one instant: the picture depends only on (beat, time) ---------- */
+const clamp = x => Math.max(0, Math.min(1, x)), ease = x => x < .5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x);
+function key(frames, t, pick, blend) {
+  let i = 0; while (i < frames.length - 1 && t >= frames[i + 1][0]) i++;
+  const a = frames[i], b = frames[i + 1]; if (!b || t <= a[0]) return pick(a[1]);
+  return blend(pick(a[1]), pick(b[1]), (t - a[0]) / (b[0] - a[0]));
+}
+function setHTML(e, h) { if (e._h2 !== h) { e._h2 = h; e.innerHTML = h; } }
+function render() {
+  const b = story[now], real = frozen !== null ? frozen : performance.now() - t0, still = calm.matches, t = still ? b.dur + 1e4 : real;
+  const day = key(b.days, t, d => d, (x, y, k) => x + (y - x) * k), d = day < 0 ? 0 : (b.scene === 6 ? Math.ceil(day - 1e-6) : Math.floor(day + 1e-6)), late = d >= P.deadlineDay;
+  setHTML($("day"), "Day " + d); $("fill").style.width = clamp(day / P.deadlineDay) * 100 + "%"; $("tl").classList.toggle("late", late); setHTML($("dlab"), late ? "✕ Registration closed" : "Registration and payment deadline");
+  if (!$("splash").hidden) { const k = still ? 0 : 1 - clamp((t - T0 + 500) / 450); $("splash").style.opacity = k; }
+  for (const [e, a, pop] of fades) {
+    const k = still ? 1 : ease(clamp((t - a) / 350)); e.style.opacity = k;
+    if (pop && !still) e.style.transform = `scale(${1 + (1 - k) * 0.7})`;
+  }
+  if (b.full) {
+    if (b.full === "grid") {
+      const by = lostBy(); let n = 0; by.forEach((v, i) => { for (let j = 0; j < v; j++) if (t >= 1500 + i * 1300 + j * 110) n++; });
+      setHTML($("tally"), `${n} of ${P.students} became stop-outs · ${loss(n)}`);
+      const z = still ? 1 : ease(clamp(t / 1200)); document.querySelector("#grid").style.transform = `scale(${1 + (1 - z) * 2.2})`; document.querySelector("#grid").style.transformOrigin = "5% 10%"; document.querySelector("#grid").style.opacity = clamp(z * 1.6);
+      $("groups").style.opacity = z;
+    }
+    return;
+  }
+  /* phone */
+  const h = $("phone")._h; setHTML($("pday"), "Day " + d);
+  const seen = h.msgs.filter(m => t >= m.at); setHTML($("msgs"), seen.map(msgHTML).join(""));
+  const fresh = $("msgs").lastElementChild; [...$("msgs").children].forEach(e => { const k = still || +e.dataset.m === 0 ? 1 : ease(clamp((t - e.dataset.m) / 350)); e.style.opacity = k; e.style.transform = k < 1 ? `translateY(${(1 - k) * 22}px)` : ""; });
+  const done = h.track.filter(k => t >= k[2]), last = done.length ? done[done.length - 1][1] : 0;
+  setHTML($("steps"), STEPS.map((_, i) => { const k = done.find(z => z[0] === i); return stepRow(i, k ? k[1] : null, !k && i === done.length ? (b.ok ? "In progress" : "No update") : ""); }).join(""));
+  const recent = b.ok ? Math.max(last, ...seen.map(m => m.day)) : last, ago = Math.max(0, d - recent);
+  setHTML($("ago"), done.length === 5 ? "🎓 All done" : done.length ? (ago ? `🕓 Last update: ${s(ago, "day")} ago` : "🕓 Last update: today") : "");
+  /* lines */
+  document.querySelectorAll("#map .br").forEach(e => { e.style.opacity = still ? 1 : 0.86 + 0.14 * Math.cos(t / 700); });
+  document.querySelectorAll("#map [data-dot]").forEach(e => { const [x1, y1, x2, y2, k] = e.dataset.dot.split(",").map(Number), u = still ? 0.33 + k * 0.34 : (t / 2400 + k / 2) % 1; e.setAttribute("cx", x1 + (x2 - x1) * u); e.setAttribute("cy", y1 + (y2 - y1) * u); });
+  /* Jordan's folder and its sticky note */
+  if (b.folder) {
+    const [x, y] = key(b.folder, t, spot, (p, r, k) => { k = ease(k); return [p[0] + (r[0] - p[0]) * k, p[1] + (r[1] - p[1]) * k]; });
+    $("folder").style.transform = `translate(${x}px,${y}px)`; $("folder").style.opacity = t < b.folder[0][0] && b.folder[0][1].startsWith("in") ? 0 : 1;
+    if (b.note) {
+      const e = $("note"), n = Math.max(0, d - b.note[1]), c = ui.compact, where = b.folder[b.folder.length - 1][1], stop = key(b.folder, t, v => v, (p, r) => p === r ? p : r);
+      setHTML(e, `<b>${s(n, "day")}</b>waiting`); e.style.opacity = t >= b.note[0] ? 1 : 0;
+      const side = stop === "desk" ? [c ? -200 : -158, -30] : stop === "EF" ? [c ? 54 : 44, c ? -40 : -30] : stop === "DA" ? [c ? 60 : 50, c ? -40 : -30] : [c ? -70 : -54, c ? 46 : 40];
+      e.style.left = side[0] + "px"; e.style.top = side[1] + "px";
+    }
+  }
+}
+
+function go(i, settled) { if (i < 0 || i >= story.length) return; now = i; build(); if (settled) { t0 = performance.now() - story[now].dur - 400; render(); } }
+const next = () => go(now + 1), prev = () => go(now - 1, true);
+const gotoScene = n => { const i = story.findIndex(b => b.scene === n); if (i >= 0) go(i); };
+function setCampus(c) { if (c !== "central" && c !== "college") return; ui.campus = c; build(story[now].scene !== 2); }
+/* timer for autoplay: about 4 seconds, longer when a beat's motion or caption needs it */
+const autoWait = b => Math.max(4000, b.dur + 1400, b.cap.length * 48);
+function loop(ts) {
+  render();
+  if (AUTO && $("set").hidden && now < story.length - 1 && performance.now() - t0 > autoWait(story[now])) next();
+  requestAnimationFrame(loop);
+}
+function resize() {
+  document.body.classList.toggle("compact", ui.compact);
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.transform = `translate(${Math.round((innerWidth - 1920 * k) / 2)}px,${Math.round((innerHeight - 1080 * k) / 2)}px) scale(${k})`;
+}
+
+/* ---------- settings ---------- */
+const GROUPS = [["The students", [["students", "Returning students", 10, 100], ["netContribution", "Net contribution per student ($)", 0, 100000], ["deadlineDay", "Deadline day", 5, 45]]],
+  ["Stop-outs, not connected", [["lostRecords", "Records in"], ["lostCredits", "Credit decision"], ["lostMoney", "Money"], ["lostHandoff", "Handoff"]]],
+  ["Stop-outs, connected", [["lostConnected", "Total"]]],
+  ["Day each flow ends, not connected", [["recordsEnds", "Records in"], ["creditsEnds", "Credit decision"], ["moneyEnds", "Money"]]],
+  ["Day each step completes, connected", [["transcriptsIn", "Transcripts in"], ["creditsReviewed", "Credits reviewed"], ["aidReady", "Aid ready"], ["registeredAndPaid", "Registered and paid"]]]];
+function problem(v) {
+  const L = v.lostRecords + v.lostCredits + v.lostMoney + v.lostHandoff;
+  if (L < 1 || L > v.students) return `Stop-outs must add up to between 1 and ${v.students}. They add up to ${L}.`;
+  if (v.lostConnected > L) return "Connected stop-outs can't be more than the not-connected total.";
+  if (!(v.recordsEnds >= 2 && v.recordsEnds < v.creditsEnds && v.creditsEnds < v.moneyEnds && v.moneyEnds < v.deadlineDay)) return "Not-connected days must go up in order and end before the deadline.";
+  if (!(v.transcriptsIn >= 1 && v.transcriptsIn < v.creditsReviewed && v.creditsReviewed < v.aidReady && v.aidReady < v.registeredAndPaid && v.registeredAndPaid <= v.deadlineDay)) return "Connected days must go up in order and end by the deadline.";
+  return "";
+}
+const HELP = "Changes apply right away and are not saved. To keep them, edit the parameter block in the file.";
+function openSettings() {
+  const fld = ([k, l]) => `<label>${l}<input type="number" step="1" data-k="${k}" value="${P[k]}"></label>`, grp = i => `<h4>${GROUPS[i][0]}</h4>${GROUPS[i][1].map(fld).join("")}`;
+  $("set").innerHTML = `<h2>Settings</h2><div class="c"><div>${grp(0)}${grp(1)}${grp(2)}</div><div>${grp(3)}${grp(4)}</div></div><p id="msg" role="status">${HELP}</p><button class="x" id="sdef">Restore defaults</button><button class="x" id="sx">Close (S)</button>`;
+  $("set").hidden = false; $("set").querySelector("input").focus();
+  $("sx").onclick = closeSettings; $("sdef").onclick = () => { Object.assign(P, PARAMETERS); build(); openSettings(); };
+}
+function closeSettings() { $("set").hidden = true; document.activeElement.blur(); t0 = performance.now(); }
+$("set").addEventListener("input", () => {
+  const v = Object.assign({}, P); let bad = "";
+  $("set").querySelectorAll("input").forEach(e => { const n = Number(e.value), f = GROUPS.flatMap(g => g[1]).find(x => x[0] === e.dataset.k), lo = f[2] || 0, hi = f[3] || 100; if (e.value === "" || !Number.isInteger(n) || n < lo || n > hi) bad = bad || `${f[1]} must be a whole number from ${lo} to ${hi}.`; v[e.dataset.k] = n; });
+  bad = bad || problem(v);
+  $("msg").textContent = bad ? "⚠️ Not applied yet. " + bad : "✓ Applied. " + HELP; $("msg").style.color = bad ? "var(--red)" : "";
+  if (bad) return;
+  /* two message days follow the steps around them */
+  v.campaignEmailDay = Math.max(v.recordsEnds, Math.min(v.creditsEnds, PARAMETERS.campaignEmailDay)); v.reviewMessageDay = Math.max(v.transcriptsIn, Math.min(v.creditsReviewed, PARAMETERS.reviewMessageDay));
+  Object.assign(P, v); build(true);
+});
+
+/* ---------- controls ---------- */
+document.querySelectorAll("#sw button").forEach(e => e.addEventListener("click", () => { setCampus(e.dataset.c); e.blur(); }));
+addEventListener("keydown", e => {
+  if (RECORD || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), open = !$("set").hidden;
+  if (open) { if (k === "s" || k === "escape") { e.preventDefault(); closeSettings(); } return; }
+  const act = { arrowright: next, " ": next, pagedown: next, arrowleft: prev, pageup: prev, t: () => { if (story[now].scene === 2) setCampus(ui.campus === "college" ? "central" : "college"); },
+    h: () => { ui.cap = !ui.cap; $("cap").hidden = !ui.cap; }, i: () => { ui.ind = !ui.ind; $("ind").hidden = !ui.ind; }, c: () => { ui.compact = !ui.compact; resize(); build(true); }, s: () => { if (!ui.compact) openSettings(); }, r: () => go(0) }[k]
+    || (/^[0-8]$/.test(k) ? () => gotoScene(+k) : null);
+  if (act) { e.preventDefault(); if (!e.repeat) act(); }
+});
+addEventListener("message", e => {
+  if (RECORD || (e.source !== window.parent && e.source !== window.opener)) return;
+  const m = typeof e.data === "string" ? { command: e.data } : e.data; if (!m || typeof m !== "object") return;
+  const v = m.value !== undefined ? m.value : m.scene;
+  switch (m.command || m.type) { case "next": next(); break; case "prev": prev(); break; case "goto": gotoScene(Number(v)); break; case "setCampus": setCampus(m.value !== undefined ? m.value : m.campus); break; case "reset": go(0); break; }
+});
+
+/* Checks the default numbers, and that the story builds the same way twice. Also in the console: runChecks() */
+function runChecks() {
+  const by = [PARAMETERS.lostRecords, PARAMETERS.lostCredits, PARAMETERS.lostMoney, PARAMETERS.lostHandoff], L = by.reduce((a, b) => a + b, 0), C = PARAMETERS.lostConnected, n = PARAMETERS.netContribution;
+  const grey = (FULL.grid().match(/✕<small/g) || []).length;
+  const ok = by.join("/") === "2/5/3/2" && L === 12 && C === 3 && L * n === 36000 && C * n === 9000 && grey === lostNow() && FULL.grid() === FULL.grid() && JSON.stringify(buildStory()) === JSON.stringify(buildStory());
+  console.log(`Not connected: ${L} (${by.join("/")}), ${usd(L * n)}. Connected: ${C}, ${usd(C * n)}. Grey phones: ${grey}. ${ok ? "ALL CHECKS PASS" : "CHECK FAILED (or the defaults were edited)"}`);
+  return ok;
+}
+
+document.body.classList.toggle("record", RECORD);
+addEventListener("resize", resize); resize();
+story = buildStory();
+{ const n = RECORD ? 0 : parseInt(q.get("scene"), 10); now = Math.max(0, story.findIndex(b => b.scene === (n || 0))); }
+build(); runChecks(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
