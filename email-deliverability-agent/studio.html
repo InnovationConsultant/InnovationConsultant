@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Email Deliverability Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#e9edf8);--dim:light-dark(#4d5a7c,#a5b0cf);
+--line:light-dark(#cdd4e4,#2b3860);--field:light-dark(#fff,#0e1939);--soft:light-dark(#eef1f8,#0e1939);--hot:light-dark(#c60d53,#ff6fa3);
+--pass:light-dark(#0f6b45,#62d3a0);--warn:light-dark(#8a5200,#f0b95a);--fail:light-dark(#b3141f,#ff8d8d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:26px}h3{font-size:18px}
+header,main>section{padding:32px max(20px,calc(50vw - 600px))}
+header{background:#0b1f4b;color:#fff}header p{margin:10px 0 0;max-width:64ch;color:#d5dcf0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px}
+label,legend{display:block;font-weight:600;margin:18px 0 6px;padding:0}fieldset{border:0;margin:0;padding:0}
+.hint,.dim{color:var(--dim);font-size:14px;margin:6px 0 0}
+input:not([type=checkbox]):not([type=file]),textarea{width:100%;font:inherit;padding:10px 12px;min-height:44px;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px}
+textarea,pre{font:14px/1.5 ui-monospace,Consolas,monospace}textarea{min-height:300px;resize:vertical}
+.tick{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;min-height:44px}.tick input{width:20px;height:20px;flex:none;accent-color:var(--hot)}
+button{font:600 16px "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:inherit;cursor:pointer}
+button.main{background:#c60d53;border-color:#c60d53;color:#fff;padding:12px 28px}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#results{background:var(--soft)}ul{list-style:none;margin:14px 0 0;padding:0}li{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+li b{display:inline-block;min-width:96px}.pass{color:var(--pass)}.warn{color:var(--warn)}.fail{color:var(--fail)}.unknown{color:var(--dim)}
+article{margin-top:30px}pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:14px;margin:12px 0 0;max-height:380px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+iframe{width:100%;height:480px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:12px}
+.truth{border:2px solid var(--hot);border-radius:8px;padding:16px 20px;margin-top:20px;max-width:80ch}.truth p{margin:6px 0 0}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Email Deliverability Studio</h1>
+<p>Enter your domain, paste your email, and get the exact code to use. Your email stays in this browser. Only the domain name is looked up, through Google's or Cloudflare's public DNS service.</p></header>
+<main>
+<section><form id="form"><div class="two">
+<div><h2>Your domain</h2>
+<label for="domain">Domain you send from</label><input id="domain" placeholder="yourcompany.com" autocomplete="off" autocapitalize="none" spellcheck="false">
+<fieldset><legend>What sends your email?</legend>
+<label class="tick"><input type="checkbox" id="google"> Google Workspace</label>
+<label class="tick"><input type="checkbox" id="microsoft"> Microsoft 365</label>
+<label class="tick"><input type="checkbox" id="brevo"> Brevo</label>
+<label class="tick"><input type="checkbox" id="mailchimp"> Mailchimp</label>
+<label class="tick"><input type="checkbox" id="other"> Something else as well</label></fieldset>
+<label for="report">Where should DMARC reports go?</label><input id="report" type="email" placeholder="dmarc@yourcompany.com">
+<label for="selector">DKIM selector, if you know it</label><input id="selector" autocapitalize="none" spellcheck="false"><p class="hint">Your sending service shows this in its domain settings. Leave it blank to try the common ones.</p>
+</div>
+<div><h2>Your email</h2>
+<label for="html">Email HTML</label><textarea id="html" spellcheck="false" placeholder="Paste the full HTML here"></textarea>
+<div class="row"><input type="file" id="file" accept=".html,.htm" aria-label="Open an HTML file"><button type="button" id="sample">Try a sample</button></div>
+<label for="address">Business mailing address</label><input id="address"><p class="hint">US law requires one in marketing email. It is added if your HTML does not contain it.</p>
+<label class="tick"><input type="checkbox" id="ask" checked> Add a line asking readers to move you to Primary</label>
+<label class="tick"><input type="checkbox" id="flag"> Also make the Outlook "high importance" code</label>
+</div></div>
+<div class="row"><button class="main" id="go">Check and make my code</button><span id="status" role="status"></span></div></form></section>
+<section id="results" hidden><h2>What I found</h2><div class="two">
+<div id="domainBox"><h3 style="margin-top:22px" id="domainTitle"></h3><ul id="domainList"></ul></div>
+<div id="htmlBox"><h3 style="margin-top:22px">Your email</h3><ul id="htmlList"></ul></div></div></section>
+<section id="output" hidden><h2>Your code</h2>
+<div class="truth"><h3>No code can force the Primary tab</h3><p>Gmail decides that for each reader. What does help: passing the domain checks above, email people open and reply to, and readers moving you to Primary themselves. The code below does the parts that are yours to control.</p></div>
+<div id="codes"></div></section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const F = (check, status, title, detail = '', fix = '') => ({check, status, title, detail, fix});
+const TYPES = {A: 1, MX: 15, TXT: 16, AAAA: 28};
+const SELECTORS = ['google','selector1','selector2','brevo1','brevo2','mail','default','k1','k2','k3','s1','s2','zoho','fm1','fm2','fm3','pm','resend','mandrill','dkim','smtp'];
+const SHORT = ['bit.ly','tinyurl.com','t.co','goo.gl','ow.ly','is.gd','buff.ly','rebrand.ly','cutt.ly'];
+
+// ---------- DNS. A failed lookup is "error", never "missing".
+let cache = new Map();
+const txt = d => (d.startsWith('"') ? [...d.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1]).join('') : d).replace(/\\(.)/g, '$1');
+async function lookup(name, type) {
+  for (const base of ['https://dns.google/resolve', 'https://cloudflare-dns.com/dns-query']) {
+    try {
+      const r = await fetch(`${base}?name=${encodeURIComponent(name)}&type=${type}`, {headers: {Accept: 'application/dns-json'}, signal: AbortSignal.timeout(10000)});
+      const j = await r.json();
+      if (j.Status === 3) return {status: 'missing', records: []};
+      if (j.Status !== 0) continue;
+      const records = (j.Answer || []).filter(a => a.type === TYPES[type]).map(a => type === 'TXT' ? txt(a.data.trim()) : a.data);
+      return {status: records.length ? 'ok' : 'missing', records};
+    } catch { /* try the next service */ }
+  }
+  return {status: 'error', records: []};
+}
+function query(name, type) {
+  const key = type + ' ' + name.toLowerCase().replace(/\.$/, '');
+  if (!cache.has(key)) cache.set(key, lookup(name, type));
+  return cache.get(key);
+}
+const NOLOOKUP = 'The lookup did not get through. Check your connection, or open this file directly in Chrome, Edge, Safari or Firefox.';
+const isSpf = v => /^v=spf1( |$)/i.test(v), isDmarc = v => /^\s*v\s*=\s*DMARC1\s*(;|$)/.test(v);
+const tags = v => Object.fromEntries(v.split(';').filter(p => p.includes('=')).map(p => [p.slice(0, p.indexOf('=')).trim().toLowerCase(), p.slice(p.indexOf('=') + 1).trim()]));
+
+async function walkSpf(domain, record, path, s) {
+  let redirect = '', all = false;
+  const follow = async (target, kind) => {
+    target = target.toLowerCase().replace(/\.$/, '');
+    if (path.includes(target)) return s.problems.push(`${kind} loop through ${target}`);
+    const a = await query(target, 'TXT');
+    if (a.status === 'error') return s.errors.push(target);
+    if (a.status === 'missing') s.empty++;
+    const found = a.records.filter(isSpf);
+    if (found.length !== 1) return s.problems.push(`${kind} ${target} has ${found.length} SPF records, it needs exactly one`);
+    await walkSpf(target, found[0], [...path, target], s);
+  };
+  for (const term of record.trim().split(/\s+/).slice(1)) {
+    const mod = term.match(/^([a-z][\w.-]*)=(.*)$/i);
+    if (mod) { if (mod[1].toLowerCase() === 'redirect') redirect = mod[2]; continue; }
+    const m = term.match(/^[+?~-]?([a-z0-9]+)(?::([^/]+|.*:.*))?(\/.*)?$/i), kind = m ? m[1].toLowerCase() : '';
+    if (!['include','a','mx','ptr','exists','ip4','ip6','all'].includes(kind)) { s.problems.push(`"${term}" in ${domain} is not valid SPF`); continue; }
+    if (kind === 'all') { all = true; break; }
+    if (kind === 'ip4') { if (!/^(\d{1,3})(\.\d{1,3}){3}$/.test(m[2] || '') || m[2].split('.').some(n => n > 255)) s.problems.push(`"${term}" is not a valid address`); continue; }
+    if (kind === 'ip6') { if (!(m[2] || '').includes(':')) s.problems.push(`"${term}" is not a valid address`); continue; }
+    s.count++;
+    const target = m[2] || domain;
+    if (target.includes('%') || s.count > 60) continue;
+    if (kind === 'include') await follow(target, 'include');
+    else if (kind !== 'ptr' && kind !== 'exists') {
+      const a = await query(target, kind === 'a' ? 'A' : 'MX');
+      if (a.status === 'error') s.errors.push(target);
+      else if (a.status === 'missing' && !(kind === 'a' && (await query(target, 'AAAA')).status === 'ok')) s.empty++;
+    }
+  }
+  if (redirect && !all) { s.count++; if (!redirect.includes('%')) await follow(redirect, 'redirect'); }
+}
+async function checkSpf(domain) {
+  const a = await query(domain, 'TXT');
+  if (a.status === 'error') return [F('SPF', 'unknown', 'Could not be checked', '', NOLOOKUP)];
+  const found = a.records.filter(isSpf), rec = found[0];
+  if (!found.length) return [F('SPF', 'fail', 'No record', '', 'Receivers cannot tell which services may send for you.')];
+  if (found.length > 1) return [F('SPF', 'fail', `${found.length} records, only one is allowed`, found.join(' | '), 'SPF fails for all your mail until they are merged into one.')];
+  const s = {count: 0, empty: 0, problems: [], errors: []}, out = [];
+  await walkSpf(domain, rec, [domain], s);
+  if (s.problems.length) out.push(F('SPF', 'fail', 'The record has errors', s.problems.join('; ')));
+  if (s.count > 10) out.push(F('SPF', 'fail', `Needs ${s.count} lookups, the limit is 10`, rec, 'Remove services you no longer use.'));
+  else if (s.count > 8) out.push(F('SPF', 'warn', `Uses ${s.count} of 10 lookups`, rec, 'Adding another service could break it.'));
+  if (s.empty > 2) out.push(F('SPF', 'fail', `${s.empty} entries point at nothing`, rec, 'Remove entries for names that no longer exist.'));
+  const end = rec.match(/(?:^|\s)([+?~-]?)all(?:\s|$)/i);
+  if (end && (!end[1] || end[1] === '+')) out.push(F('SPF', 'fail', 'Allows anyone to send as you', rec, 'End it with ~all.'));
+  else if ((end && end[1] === '?') || (!end && !/redirect=/i.test(rec))) out.push(F('SPF', 'warn', 'Has no clear ending rule', rec, 'End it with ~all.'));
+  if (s.errors.length) out.push(F('SPF', 'unknown', 'Only partly checked', s.errors.join(', ')));
+  return out.length ? out : [F('SPF', 'pass', `Valid, ${s.count} of 10 lookups used`, rec)];
+}
+function gradeKey(sel, value) {
+  const t = tags(value), key = (t.p || '').replace(/\s/g, '');
+  if (!key) return F('DKIM', 'warn', `"${sel}" is switched off (empty key)`);
+  let size; try { size = atob(key).length; } catch { return F('DKIM', 'fail', `"${sel}" has a damaged key`, '', 'Copy it again from your sending service.'); }
+  if ((t.k || 'rsa').toLowerCase() === 'ed25519') return F('DKIM', 'pass', `"${sel}" found`);
+  if (size < 135) return F('DKIM', 'fail', `"${sel}" key is too short to be trusted`, '', 'Create a 2048-bit key in your sending service.');
+  if (size < 260) return F('DKIM', 'warn', `"${sel}" key is shorter than 2048 bits`, '', 'Use a 2048-bit key if your service offers one.');
+  return F('DKIM', 'pass', `"${sel}" found, strong key`);
+}
+async function checkDkim(domain, mine) {
+  const names = [...new Set([mine, ...SELECTORS].filter(Boolean))];
+  const answers = await Promise.all(names.map(n => query(`${n}._domainkey.${domain}`, 'TXT')));
+  const out = [];
+  names.forEach((n, i) => {
+    const key = answers[i].records.find(r => 'p' in tags(r));
+    if (key && (n === mine || tags(key).p)) out.push(gradeKey(n, key));
+    else if (n === mine && answers[i].status === 'error') out.push(F('DKIM', 'unknown', `"${n}" could not be checked`, '', NOLOOKUP));
+    else if (n === mine) out.push(F('DKIM', 'fail', `"${n}" has no key`, '', 'Publish the DKIM record shown in your sending service.'));
+  });
+  if (out.length) return out;
+  if (answers.some(a => a.status === 'error')) return [F('DKIM', 'unknown', 'Could not be fully checked', '', NOLOOKUP)];
+  return [F('DKIM', 'warn', 'No key found under the common names', '', 'One may exist under another name. Find the selector in your sending service and enter it above.')];
+}
+async function checkDmarc(domain) {
+  const parts = domain.split('.');
+  for (let i = 0; i < parts.length - 1; i++) {
+    const at = parts.slice(i).join('.'), a = await query('_dmarc.' + at, 'TXT');
+    if (a.status === 'error') return [F('DMARC', 'unknown', 'Could not be checked', '', NOLOOKUP)];
+    const found = a.records.filter(isDmarc), rec = found[0];
+    if (found.length > 1) return [F('DMARC', 'fail', `${found.length} records, only one is allowed`, found.join(' | '), 'Receivers ignore them all until one is left.')];
+    if (!rec) continue;
+    const t = tags(rec), p = ((i && t.sp) || t.p || '').toLowerCase(), from = i ? ` (set by ${at})` : '', out = [];
+    if (!['none', 'quarantine', 'reject'].includes(p)) return [F('DMARC', 'fail', 'Policy is missing or invalid', rec, 'Set p= to none, quarantine or reject.')];
+    if (p === 'none') out.push(F('DMARC', 'warn', 'Watching only, not protecting you yet' + from, rec, 'When reports show all your real mail passing, move to p=quarantine.'));
+    if (p !== 'none' && t.pct && t.pct !== '100') out.push(F('DMARC', 'warn', `Covers only ${t.pct}% of failing mail`, rec));
+    if (!t.rua) out.push(F('DMARC', 'warn', 'No reports are being collected', rec, 'Add a report address so you can see who sends as you.'));
+    return out.length ? out : [F('DMARC', 'pass', `Protecting you (${p})` + from, rec)];
+  }
+  return [F('DMARC', 'fail', 'No record', '', 'Gmail and Yahoo require one from bulk senders.')];
+}
+async function checkMx(domain) {
+  const a = await query(domain, 'MX');
+  if (a.status === 'error') return [F('Replies', 'unknown', 'Could not be checked', '', NOLOOKUP)];
+  const hosts = a.records.map(r => r.split(/\s+/).pop().replace(/\.$/, '')).filter(Boolean);
+  return [hosts.length ? F('Replies', 'pass', 'Domain can receive mail', hosts.join(', ')) : F('Replies', 'warn', 'Domain cannot receive mail', '', 'Replies help your reputation, so give them somewhere to go.')];
+}
+async function audit(domain, selector) {
+  cache = new Map();
+  return (await Promise.all([checkSpf(domain), checkDkim(domain, selector), checkDmarc(domain), checkMx(domain)])).flat();
+}
+
+// ---------- Email HTML. Links are read, never opened.
+const host = u => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
+const related = (a, b) => a === b || a.endsWith('.' + b) || b.endsWith('.' + a);
+const bytes = s => new TextEncoder().encode(s).length;
+const metaRe = /<meta\b[^>]*\bname\s*=\s*["']?(?:importance|priority|x-priority|x-msmail-priority)\b["']?[^>]*>\s*/gi;
+const scriptRe = /<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script\s*>\s*/gi;
+const hasUnsub = html => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a[href]')]
+  .some(a => /unsub|opt.?out/i.test(a.getAttribute('href') + a.textContent));
+function checkHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html'), out = [], add = (...a) => out.push(F('Email', ...a));
+  const size = bytes(html), links = [...doc.querySelectorAll('a[href]')], images = [...doc.images];
+  if (size > 102 * 1024) add('fail', `Too large: ${Math.round(size / 1024)} KB`, '', 'Gmail cuts messages off at about 102 KB, which can hide your unsubscribe link.');
+  const bad = [...new Set([...doc.querySelectorAll('script:not([type="application/ld+json"]),form,iframe,object,embed')].map(e => e.tagName.toLowerCase()))];
+  if (bad.length) add('fail', 'Uses parts that mail apps block', bad.join(', '), 'Scripts are removed in the code below. Replace the others with a link to a web page.');
+  const web = links.map(a => [a.getAttribute('href').trim(), a.textContent.trim()]).filter(([u]) => /^https?:/i.test(u));
+  const plain = [...new Set(web.map(l => l[0]).filter(u => /^http:/i.test(u)))];
+  if (plain.length) add('warn', `${plain.length} link(s) are not secure`, plain.slice(0, 5).join(', '), 'Change http to https after checking that each page opens.');
+  const short = [...new Set(web.map(l => l[0]).filter(u => SHORT.includes(host(u))))];
+  if (short.length) add('fail', 'Uses public link shorteners', short.join(', '), 'Spammers share these. Link to the real address.');
+  for (const [u, t] of web) {
+    const shown = t.match(/^(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?:\/\S*)?$/i);
+    if (/^[\d.]+$/.test(host(u))) add('fail', 'Links to a number instead of a domain', u);
+    else if (shown && host(u) && !related(shown[1].toLowerCase().replace(/^www\./, ''), host(u))) add('warn', 'Link text shows a different site than it opens', `shows ${t}, opens ${host(u)}`);
+  }
+  const empty = links.filter(a => ['', '#'].includes(a.getAttribute('href').trim()));
+  if (empty.length) add('warn', `${empty.length} link(s) go nowhere`, '', 'Fill in the real addresses.');
+  if (!hasUnsub(html)) add('fail', 'No unsubscribe link', '', 'One is added in the code below.');
+  const noAlt = images.filter(i => !i.hasAttribute('alt') && i.getAttribute('width') !== '1');
+  if (noAlt.length) add('warn', `${noAlt.length} image(s) have no description`, noAlt.slice(0, 5).map(i => i.getAttribute('src') || '').join(', ').slice(0, 300), 'Add alt="what the picture shows" to each.');
+  if (html.match(metaRe)) add('warn', 'Has priority tags that do nothing', '', 'Gmail does not use them for placement. They are removed below.');
+  doc.querySelectorAll('style,script,title').forEach(e => e.remove());
+  const words = (doc.body.textContent.match(/\S+/g) || []).length;
+  if (images.length && words < 20) add('warn', 'Mostly pictures', `${words} words`, 'Add real text. Many mail apps hide pictures at first.');
+  if (!out.length) add('pass', 'No problems found');
+  const promo = [images.length > 3 && `${images.length} images`, links.length > 6 && `${links.length} links`,
+    /\b(\d+% off|sale|discount|coupon|promo code|limited time|shop now|buy now|free shipping)\b/i.test(doc.body.textContent) && 'sales wording'].filter(Boolean);
+  if (promo.length) add('warn', 'Likely to read as a promotion', promo.join(', '), 'This is my estimate, because Google does not publish its rules. For Primary, write it like a personal note: fewer links and images, no sales wording.');
+  return out;
+}
+
+// ---------- Generated code. Edits are made to the text, so templates and merge tags survive.
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function improve(html, o) {
+  const done = [];
+  let out = html.replace(scriptRe, () => (done.push('removed scripts'), '')).replace(metaRe, () => (done.push('removed priority tags that do nothing'), ''));
+  const lines = [], needsLink = !hasUnsub(html);
+  if (o.ask) { lines.push('Want to be sure you see these? In Gmail, drag this email to your Primary tab, or just reply and say hello.'); done.push('added the Primary request'); }
+  if (o.address && !out.includes(o.address) && !out.includes(esc(o.address))) { lines.push(esc(o.address)); done.push('added your mailing address'); }
+  if (needsLink) {
+    const link = o.brevo && !o.mailchimp ? '{{ unsubscribe }}' : o.mailchimp && !o.brevo ? '*|UNSUB|*' : 'PUT-YOUR-UNSUBSCRIBE-LINK-HERE';
+    lines.push(`<a href="${link}" style="color:#555555;">Unsubscribe</a>`); done.push('added an unsubscribe link');
+  }
+  if (lines.length) {
+    const block = `\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:20px;font-family:Arial,sans-serif;font-size:13px;line-height:20px;color:#555555;">\n${lines.join('<br><br>\n')}\n</td></tr></table>\n`;
+    const at = out.toLowerCase().lastIndexOf('</body>');
+    out = at < 0 ? out + block : out.slice(0, at) + block + out.slice(at);
+  }
+  return {html: out, done: [...new Set(done)]};
+}
+function mergeSpf(records) {
+  const terms = [...new Set(records.flatMap(r => r.trim().split(/\s+/).slice(1)))].filter(t => !/^[+?~-]?all$/i.test(t));
+  return ['v=spf1', ...terms, '~all'].join(' ');
+}
+async function dnsCode(domain, found, o) {
+  const has = (c, t) => found.some(f => f.check === c && f.status === 'fail' && t.test(f.title)), out = [];
+  if (has('SPF', /only one is allowed/)) {
+    const old = (await query(domain, 'TXT')).records.filter(isSpf);
+    if (!old.some(r => /redirect=/i.test(r))) out.push(['One merged SPF record', `Type: TXT\nName: @\nValue: ${mergeSpf(old)}`, 'Delete all the old SPF records, then add this one. Run this check again afterwards.']);
+  }
+  const inc = [o.google && 'include:_spf.google.com', o.microsoft && 'include:spf.protection.outlook.com'].filter(Boolean);
+  if (has('SPF', /^No record/) && inc.length) out.push(['SPF record', `Type: TXT\nName: @\nValue: v=spf1 ${inc.join(' ')} ~all`,
+    o.brevo || o.mailchimp || o.other ? 'This covers Google and Microsoft only. Before you publish it, check the domain settings of your other services and add anything they ask for.' : 'Publish this only if nothing else sends mail for you, such as a store, a CRM or your website.']);
+  if (has('DMARC', /^No record/)) out.push(['DMARC record', `Type: TXT\nName: _dmarc\nValue: v=DMARC1; p=none;${o.report ? ` rua=mailto:${o.report}` : ''}`,
+    'This only watches, so it is safe to start with.' + (o.report ? '' : ' Enter a report address above to receive reports.')]);
+  return out;
+}
+
+// ---------- Page
+const WORD = {pass: 'Good', warn: 'Improve', fail: 'Fix', unknown: 'Not checked'};
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+function list(node, found) {
+  node.replaceChildren(...found.map(f => {
+    const li = el('li'); li.append(el('b', WORD[f.status], f.status), `${f.check}: ${f.title}`);
+    if (f.detail) li.append(el('div', f.detail, 'dim')); if (f.fix) li.append(el('div', f.fix)); return li;
+  }));
+}
+function code(title, text, note, file) {
+  const a = el('article'), row = el('div', '', 'row'), copy = el('button', 'Copy'), pre = el('pre', text);
+  copy.type = 'button';
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(pre); copy.textContent = 'Selected, now press Ctrl or Cmd + C'; }
+    setTimeout(() => copy.textContent = 'Copy', 2500);
+  };
+  row.append(copy);
+  if (file) { const b = el('button', 'Download'); b.type = 'button'; b.onclick = () => { const l = el('a'); l.href = URL.createObjectURL(new Blob([text], {type: 'text/html'})); l.download = file; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); }; row.append(b); }
+  a.append(el('h3', title)); if (note) a.append(el('p', note, 'dim')); a.append(row, pre); return a;
+}
+const TEXT = ['domain', 'report', 'selector', 'address'], TICKS = ['google', 'microsoft', 'brevo', 'mailchimp', 'other', 'ask', 'flag'];
+try { const s = JSON.parse(localStorage.studio || '{}'); TEXT.forEach(k => s[k] && ($(k).value = s[k])); TICKS.forEach(k => k in s && ($(k).checked = s[k])); } catch {}
+$('file').onchange = async e => { if (e.target.files[0]) $('html').value = await e.target.files[0].text(); };
+$('sample').onclick = () => $('html').value = `<!DOCTYPE html>
+<html><head><meta name="priority" content="urgent"></head>
+<body style="font-family:Arial,sans-serif;">
+<h1>Our spring workshop is open</h1>
+<p>Hi there, we have saved a few seats for people on this list. Book before Friday for 20% off, and reply if you have any questions.</p>
+<img src="https://example.com/banner.png">
+<p><a href="http://bit.ly/spring">Save my seat</a></p>
+</body></html>`;
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const o = {}; TEXT.forEach(k => o[k] = $(k).value.trim()); TICKS.forEach(k => o[k] = $(k).checked);
+  const html = $('html').value;
+  const domain = o.domain.toLowerCase().replace(/^https?:\/\//, '').replace(/^.*@/, '').replace(/^www\./, '').replace(/[/?#].*$/, '').replace(/\.$/, '');
+  const say = t => $('status').textContent = t;
+  if (!domain && !html.trim()) return say('Enter a domain, paste an email, or both.');
+  if (domain && !/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(domain)) return say('That domain does not look right. Use the form yourcompany.com');
+  if (domain) $('domain').value = o.domain = domain;
+  try { localStorage.studio = JSON.stringify(o); } catch {}
+  $('go').disabled = true; say('Checking...');
+  try {
+    const out = [];
+    $('domainBox').hidden = !domain; $('htmlBox').hidden = !html.trim();
+    if (html.trim()) {
+      list($('htmlList'), checkHtml(html));
+      const r = improve(html, o);
+      out.push(code('Your improved email', r.html, (r.done.length ? 'Changes: ' + r.done.join(', ') + '. ' : 'Nothing needed changing. ') + (r.html.includes('PUT-YOUR-UNSUBSCRIBE-LINK-HERE') ? 'Replace PUT-YOUR-UNSUBSCRIBE-LINK-HERE before sending. ' : '') + 'Send yourself a test first.', 'improved-email.html'));
+      const a = el('article'), frame = el('iframe'); frame.setAttribute('sandbox', ''); frame.title = 'Email preview'; frame.srcdoc = r.html;
+      a.append(el('h3', 'Preview'), frame); out.push(a);
+    }
+    if (domain) {
+      const found = await audit(domain, o.selector.toLowerCase());
+      $('domainTitle').textContent = domain; list($('domainList'), found);
+      out.push(...(await dnsCode(domain, found, o)).map(([t, c, n]) => code(t, c, 'Add this where your domain\'s DNS is managed. ' + n)));
+    }
+    if (o.flag) out.push(code('Outlook importance headers', 'Importance: high\nX-Priority: 1\nX-MSMail-Priority: High', 'These go in the message headers, not the HTML, and only if your sending tool lets you add headers. Outlook shows a red mark. They do not change Gmail placement or avoid spam filters, and overusing them on marketing can annoy readers.'));
+    $('codes').replaceChildren(...out);
+    $('results').hidden = $('output').hidden = false; say('Done. Results are below.');
+    $('results').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  } catch (err) { say('Something went wrong: ' + err.message); }
+  $('go').disabled = false;
+};
+}
+</script></body></html>

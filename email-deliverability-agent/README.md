@@ -5,7 +5,13 @@ proposes the exact fix, and applies it once you approve.
 
 **Diagnose → propose → you approve → apply → verify → monitor**
 
-## Set up
+## The easy way: Studio
+
+Download `studio.html` and double-click it. Enter a domain, paste an email, and it checks both and writes the code to use.
+Nothing to install and no keys. The email stays in your browser; only the domain name is looked up.
+Studio does not use AI or change DNS. The commands below do.
+
+## Set up the full agent
 
 You need Python 3.10 or newer. In a terminal, from this folder:
 

@@ -27,7 +27,8 @@ class _Reader(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = {k: v or "" for k, v in attrs}
-        self.tags.add(tag)
+        if attrs.get("type", "").lower() != "application/ld+json":  # Gmail structured data
+            self.tags.add(tag)
         if tag in ("style", "script", "title"):
             self._skip += 1
         elif tag == "a" and attrs.get("href"):
