@@ -1,0 +1,28 @@
+{
+  "_note": "Runtime settings, overridable from the page with window.RIC_CONFIG. The Zapier Catch Hook URL is not a secret: the Zap's own filter defends it.",
+  "webhook_url": "TODO",
+  "privacy_url": "TODO",
+  "event_code": "webinar-2027-02",
+  "logo_url": "",
+  "autosave_days": 14,
+  "retry_attempts": 3,
+  "retry_base_ms": 1500,
+  "service_urls": {
+    "campaign_engine": "TODO",
+    "revenue_engine": "TODO",
+    "custom": "TODO",
+    "diagnostic": "TODO",
+    "workshop": "TODO",
+    "strategy_session": "https://calendar.app.google/D7xo3R4H2ydD5M9z5",
+    "optimization": "https://calendar.app.google/D7xo3R4H2ydD5M9z5"
+  },
+  "pdf_assets": {
+    "jspdf": "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js",
+    "jspdf_integrity": "sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3",
+    "fonts": {
+      "Inter-Regular.ttf": "https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+      "Inter-SemiBold.ttf": "https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+      "SpaceGrotesk-Bold.ttf": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj4PVksj.ttf"
+    }
+  }
+}
